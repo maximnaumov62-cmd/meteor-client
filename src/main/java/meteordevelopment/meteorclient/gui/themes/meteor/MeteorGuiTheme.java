@@ -145,7 +145,7 @@ public class MeteorGuiTheme extends GuiTheme {
     private final Setting<SettingColor> starscriptAccessedObjects = color(sgStarscript, "starscript-accessed-objects", "Объекты.", new SettingColor(190, 190, 190));
 
     public MeteorGuiTheme() {
-        super("EWZ Noir");
+        super("Meteor");
 
         settingsFactory = new DefaultSettingsWidgetFactory(this);
     }
