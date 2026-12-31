@@ -5,7 +5,6 @@
 
 package meteordevelopment.meteorclient.systems.hud.elements;
 
-import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.gui.utils.StarscriptTextBoxRenderer;
 import meteordevelopment.meteorclient.settings.*;
 import meteordevelopment.meteorclient.systems.hud.Hud;
@@ -27,21 +26,21 @@ public class TextHud extends HudElement {
     private static final Color WHITE = new Color();
 
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
-    private final SettingGroup sgShown = settings.createGroup("Shown");
-    private final SettingGroup sgScale = settings.createGroup("Scale");
-    private final SettingGroup sgBackground = settings.createGroup("Background");
+    private final SettingGroup sgShown = settings.createGroup("Отображение");
+    private final SettingGroup sgScale = settings.createGroup("Масштаб");
+    private final SettingGroup sgBackground = settings.createGroup("Фон");
 
     private double originalWidth, originalHeight;
     private boolean needsCompile, recalculateSize;
 
     private int timer;
 
-    // General
+    // Основные настройки
 
     public final Setting<String> text = sgGeneral.add(new StringSetting.Builder()
-        .name("text")
-        .description("Text to display with Starscript.")
-        .defaultValue(MeteorClient.NAME)
+        .name("текст")
+        .description("Текст для отображения на экране (поддерживает переменные Starscript).")
+        .defaultValue("create/EWZ")
         .onChanged(s -> recompile())
         .wide()
         .renderer(StarscriptTextBoxRenderer.class)
@@ -49,9 +48,9 @@ public class TextHud extends HudElement {
     );
 
     public final Setting<Integer> updateDelay = sgGeneral.add(new IntSetting.Builder()
-        .name("update-delay")
-        .description("Update delay in ticks")
-        .defaultValue(4)
+        .name("задержка-обновления")
+        .description("Частота обновления текста в тиках (чем больше, тем выше FPS на телефоне).")
+        .defaultValue(8)
         .onChanged(integer -> {
             if (timer > integer) timer = integer;
         })
@@ -60,53 +59,53 @@ public class TextHud extends HudElement {
     );
 
     public final Setting<Boolean> shadow = sgGeneral.add(new BoolSetting.Builder()
-        .name("shadow")
-        .description("Renders shadow behind text.")
+        .name("тень-текста")
+        .description("Рисует легкую тень под буквами для читаемости.")
         .defaultValue(true)
         .onChanged(aBoolean -> recalculateSize = true)
         .build()
     );
 
     public final Setting<Integer> border = sgGeneral.add(new IntSetting.Builder()
-        .name("border")
-        .description("How much space to add around the text.")
-        .defaultValue(0)
+        .name("отступ-рамки")
+        .description("Внутренний отступ вокруг текста в пикселях.")
+        .defaultValue(2)
         .onChanged(integer -> super.setSize(originalWidth + integer * 2, originalHeight + integer * 2))
         .build()
     );
 
-    // Shown
+    // Условия показа
 
     public final Setting<Shown> shown = sgShown.add(new EnumSetting.Builder<Shown>()
-        .name("shown")
-        .description("When this text element is shown.")
+        .name("показывать")
+        .description("Когда отображать этот текстовый блок на экране.")
         .defaultValue(Shown.Always)
         .onChanged(s -> recompile())
         .build()
     );
 
     public final Setting<String> condition = sgShown.add(new StringSetting.Builder()
-        .name("condition")
-        .description("Condition to check when shown is not Always.")
+        .name("условие")
+        .description("Условие Starscript для показа текста.")
         .visible(() -> shown.get() != Shown.Always)
         .onChanged(s -> recompile())
         .renderer(StarscriptTextBoxRenderer.class)
         .build()
     );
 
-    // Scale
+    // Масштаб
 
     public final Setting<Boolean> customScale = sgScale.add(new BoolSetting.Builder()
-        .name("custom-scale")
-        .description("Applies a custom scale to this hud element.")
+        .name("свой-масштаб")
+        .description("Использовать отдельный размер текста для этого элемента.")
         .defaultValue(false)
         .onChanged(aBoolean -> recalculateSize = true)
         .build()
     );
 
     public final Setting<Double> scale = sgScale.add(new DoubleSetting.Builder()
-        .name("scale")
-        .description("Custom scale.")
+        .name("размер")
+        .description("Масштаб текста.")
         .visible(customScale::get)
         .defaultValue(1)
         .onChanged(aDouble -> recalculateSize = true)
@@ -115,20 +114,20 @@ public class TextHud extends HudElement {
         .build()
     );
 
-    // Background
+    // Фон (черный полупрозрачный стиль Noir)
 
     public final Setting<Boolean> background = sgBackground.add(new BoolSetting.Builder()
-        .name("background")
-        .description("Displays background.")
-        .defaultValue(false)
+        .name("фон")
+        .description("Рисовать темную подложку за текстом.")
+        .defaultValue(true)
         .build()
     );
 
     public final Setting<SettingColor> backgroundColor = sgBackground.add(new ColorSetting.Builder()
-        .name("background-color")
-        .description("Color used for the background.")
+        .name("цвет-фона")
+        .description("Цвет подложки (#0B0B0B).")
         .visible(background::get)
-        .defaultValue(new SettingColor(25, 25, 25, 50))
+        .defaultValue(new SettingColor(11, 11, 11, 200))
         .build()
     );
 
@@ -240,16 +239,16 @@ public class TextHud extends HudElement {
 
         if (section == null || !visible) return;
 
+        if (background.get()) {
+            renderer.quad(this.x, y, getWidth(), getHeight(), backgroundColor.get());
+        }
+
         double x = this.x + border.get();
         Section s = section;
 
         while (s != null) {
             x = renderer.text(s.text, x, y + border.get(), getSectionColor(s.index), shadow.get(), getScale());
             s = s.next;
-        }
-
-        if (background.get()) {
-            renderer.quad(this.x, y, getWidth(), getHeight(), backgroundColor.get());
         }
     }
 
@@ -275,9 +274,9 @@ public class TextHud extends HudElement {
         @Override
         public String toString() {
             return switch (this) {
-                case Always -> "Always";
-                case WhenTrue -> "When True";
-                case WhenFalse -> "When False";
+                case Always -> "Всегда";
+                case WhenTrue -> "Когда истина";
+                case WhenFalse -> "Когда ложь";
             };
         }
     }
