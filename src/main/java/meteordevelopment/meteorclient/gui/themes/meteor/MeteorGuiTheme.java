@@ -1,4 +1,4 @@
-*/
+
 
 package meteordevelopment.meteorclient.gui.themes.meteor;
 
