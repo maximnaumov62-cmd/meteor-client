@@ -90,14 +90,10 @@ public class ModulesScreen extends TabScreen {
     }
 
     protected WWindow createCategory(WContainer c, Category category, List<Module> moduleList) {
-        WWindow w = theme.window(category.icon, category.name);
+        WWindow w = theme.window(theme.categoryIcons() ? theme.item(category.icon) : null, category.name);
         w.id = category.name;
         w.padding = 0;
         w.spacing = 0;
-
-        if (theme.categoryIcons()) {
-            w.beforeHeaderInit = wContainer -> wContainer.add(theme.item(category.icon)).pad(2);
-        }
 
         c.add(w);
         w.view.scrollOnlyWhenMouseOver = true;
