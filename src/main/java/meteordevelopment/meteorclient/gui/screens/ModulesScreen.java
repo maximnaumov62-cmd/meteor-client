@@ -89,12 +89,6 @@ public class ModulesScreen extends TabScreen {
         };
     }
 
-    @Override
-    protected void init() {
-        super.init();
-        if (controller != null) controller.refresh();
-    }
-
     protected WWindow createCategory(WContainer c, Category category, List<Module> moduleList) {
         WWindow w = theme.window(category.icon, category.name);
         w.id = category.name;
@@ -165,8 +159,6 @@ public class ModulesScreen extends TabScreen {
             if (!searchQuery.isEmpty()) {
                 searchWindow = add(createSearch(this));
             }
-
-            refresh();
         }
 
         @Override
@@ -205,12 +197,6 @@ public class ModulesScreen extends TabScreen {
                 cell.alignWidget();
 
                 x += cell.width + pad;
-            }
-        }
-
-        public void refresh() {
-            for (WWindow window : windows) {
-                window.refresh();
             }
         }
     }
