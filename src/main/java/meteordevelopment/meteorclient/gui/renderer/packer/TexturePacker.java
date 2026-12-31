@@ -1,5 +1,5 @@
 /*
- * This file is part of the Meteor Client distribution (https://github.com/MeteorDevelopment/meteor-client).
+ * This file is part of the Meteor Client distribution (https://github.com).
  * Copyright (c) Meteor Development.
  */
 
@@ -12,7 +12,6 @@ import meteordevelopment.meteorclient.renderer.Texture;
 import net.minecraft.util.Identifier;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.stb.STBImage;
-import org.lwjgl.stb.STBImageResize;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
 
@@ -48,6 +47,7 @@ public class TexturePacker {
                     IntBuffer ignored = stack.mallocInt(1);
 
                     ByteBuffer imageBuffer = STBImage.stbi_load_from_memory(rawImageBuffer, w, h, ignored, 4);
+                    if (imageBuffer == null) return null;
 
                     int width = w.get(0);
                     int height = h.get(0);
@@ -63,7 +63,7 @@ public class TexturePacker {
                 } catch (IOException e) {
                     e.printStackTrace();
                 } finally {
-                    MemoryUtil.memFree(rawImageBuffer);
+                    if (rawImageBuffer != null) MemoryUtil.memFree(rawImageBuffer);
                 }
             }
 
@@ -77,10 +77,9 @@ public class TexturePacker {
 
     private void addResized(GuiTexture texture, ByteBuffer srcImageBuffer, int srcWidth, int srcHeight, int width) {
         double scaleFactor = (double) width / srcWidth;
-        int height = (int) (srcHeight * scaleFactor);
+        int height = Math.max(1, (int) (srcHeight * scaleFactor));
 
-        ByteBuffer imageBuffer = BufferUtils.createByteBuffer(width * height * 4);
-        STBImageResize.stbir_resize_uint8(srcImageBuffer, srcWidth, srcHeight, 0, imageBuffer, width, height, 0, 4);
+        ByteBuffer imageBuffer = resizeRGBA8Java(srcImageBuffer, srcWidth, srcHeight, width, height);
 
         TextureRegion region = new TextureRegion(width, height);
         texture.add(region);
@@ -88,8 +87,49 @@ public class TexturePacker {
         images.add(new Image(imageBuffer, region, width, height, false));
     }
 
+    private static ByteBuffer resizeRGBA8Java(ByteBuffer src, int srcW, int srcH, int dstW, int dstH) {
+        ByteBuffer dst = BufferUtils.createByteBuffer(dstW * dstH * 4);
+        double xRatio = (double) (srcW - 1) / Math.max(1, dstW - 1);
+        double yRatio = (double) (srcH - 1) / Math.max(1, dstH - 1);
+
+        for (int y = 0; y < dstH; y++) {
+            double fy = y * yRatio;
+            int y1 = (int) fy;
+            int y2 = Math.min(y1 + 1, srcH - 1);
+            double dy = fy - y1;
+
+            for (int x = 0; x < dstW; x++) {
+                double fx = x * xRatio;
+                int x1 = (int) fx;
+                int x2 = Math.min(x1 + 1, srcW - 1);
+                double dx = fx - x1;
+
+                int idx11 = (y1 * srcW + x1) * 4;
+                int idx21 = (y1 * srcW + x2) * 4;
+                int idx12 = (y2 * srcW + x1) * 4;
+                int idx22 = (y2 * srcW + x2) * 4;
+
+                for (int c = 0; c < 4; c++) {
+                    double v11 = src.get(idx11 + c) & 0xFF;
+                    double v21 = src.get(idx21 + c) & 0xFF;
+                    double v12 = src.get(idx12 + c) & 0xFF;
+                    double v22 = src.get(idx22 + c) & 0xFF;
+
+                    double val = (1 - dx) * (1 - dy) * v11
+                               + dx * (1 - dy) * v21
+                               + (1 - dx) * dy * v12
+                               + dx * dy * v22;
+
+                    dst.put((byte) Math.min(255, Math.max(0, Math.round(val))));
+                }
+            }
+        }
+
+        ((Buffer) dst).rewind();
+        return dst;
+    }
+
     public Texture pack() {
-        // Calculate final width and height and image positions
         int width = 0;
         int height = 0;
 
@@ -115,11 +155,9 @@ public class TexturePacker {
         width = Math.max(width, rowWidth);
         height += rowHeight;
 
-        // Create texture
         ByteBuffer buffer = BufferUtils.createByteBuffer(width * height * 4);
 
         for (Image image : images) {
-            // Copy pixels
             byte[] row = new byte[image.width * 4];
 
             for (int i = 0; i < image.height; i++) {
@@ -133,7 +171,6 @@ public class TexturePacker {
             ((Buffer) image.buffer).rewind();
             image.free();
 
-            // Calculate normalized coordinates
             image.region.x1 = (double) image.x / width;
             image.region.y1 = (double) image.y / height;
             image.region.x2 = (double) (image.x + image.width) / width;
