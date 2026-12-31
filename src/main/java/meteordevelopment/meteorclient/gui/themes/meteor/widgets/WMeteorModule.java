@@ -1,6 +1,6 @@
 /*
- * ЧАСТЬ 1: WMeteorModule.java
- * ПУТЬ: src/main/java/meteordevelopment/meteorclient/gui/themes/meteor/widgets/WMeteorModule.java
+ * This file is part of the Meteor Client distribution (https://github.com/MeteorDevelopment/meteor-client).
+ * Copyright (c) Meteor Development.
  */
 
 package meteordevelopment.meteorclient.gui.themes.meteor.widgets;
@@ -100,5 +100,3 @@ public class WMeteorModule extends WPressable implements MeteorWidget {
         renderer.text(title, x, y + pad, textCol, false);
     }
 }
-
-/* 
