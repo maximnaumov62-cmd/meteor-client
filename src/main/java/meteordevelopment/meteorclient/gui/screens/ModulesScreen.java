@@ -1,7 +1,7 @@
-/* ============================================================================
- * ЧАСТЬ 2: ModulesScreen.java (Поиск RU/EN и нижняя панель подсказок)
- * ПУТЬ: src/main/java/meteordevelopment/meteorclient/gui/screens/ModulesScreen.java
- * ============================================================================ */
+/*
+ * This file is part of the Meteor Client distribution (https://github.com/MeteorDevelopment/meteor-client).
+ * Copyright (c) Meteor Development.
+ */
 
 package meteordevelopment.meteorclient.gui.screens;
 
@@ -41,6 +41,7 @@ public class ModulesScreen extends TabScreen {
 
     @Override
     public void initWidgets() {
+        // Верхняя панель быстрого поиска
         WHorizontalList topSearch = add(theme.horizontalList()).pad(6).widget();
         topSearch.add(theme.label("Поиск: ", true));
 
@@ -59,13 +60,16 @@ public class ModulesScreen extends TabScreen {
             };
         }
 
+        // Основная область с колонками категорий
         controller = add(new WCategoryController()).widget();
 
+        // Нижняя информационная панель-подсказка для новичка
         WVerticalList infoBox = add(theme.verticalList()).pad(8).expandX().widget();
         infoBox.add(theme.horizontalSeparator("СПРАВКА ПО МОДУЛЮ")).expandX();
         infoTitle = infoBox.add(theme.label("Наведите или нажмите на модуль, чтобы увидеть инструкцию", true)).expandX().widget();
         infoDesc = infoBox.add(theme.label("Левый клик / касание — включить или выключить. Правый клик / долгое нажатие — открыть настройки ползунков.", false)).expandX().widget();
 
+        // Кнопки сохранения / загрузки конфига внизу
         WHorizontalList bottomList = add(theme.horizontalList()).pad(4).widget();
 
         WButton save = bottomList.add(theme.button("Сохранить профиль")).widget();
@@ -149,9 +153,7 @@ public class ModulesScreen extends TabScreen {
             List<Module> moduleList = new ArrayList<>();
             for (Category category : Modules.loopCategories()) {
                 for (Module module : Modules.get().getGroup(category)) {
-                    if (!Modules.get().isHidden(module)) {
-                        moduleList.add(module);
-                    }
+                    moduleList.add(module);
                 }
 
                 if (!moduleList.isEmpty()) {
