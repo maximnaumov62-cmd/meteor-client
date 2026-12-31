@@ -1,7 +1,4 @@
-/*
- * This file is part of the Meteor Client distribution (https://github.com/MeteorDevelopment/meteor-client).
- * Copyright (c) Meteor Development.
- */
+*/
 
 package meteordevelopment.meteorclient.gui.themes.meteor;
 
@@ -36,21 +33,19 @@ import static meteordevelopment.meteorclient.MeteorClient.mc;
 
 public class MeteorGuiTheme extends GuiTheme {
     private final SettingGroup sgGeneral = settings.getDefaultGroup();
-    private final SettingGroup sgColors = settings.createGroup("Colors");
-    private final SettingGroup sgTextColors = settings.createGroup("Text");
-    private final SettingGroup sgBackgroundColors = settings.createGroup("Background");
-    private final SettingGroup sgOutline = settings.createGroup("Outline");
-    private final SettingGroup sgSeparator = settings.createGroup("Separator");
-    private final SettingGroup sgScrollbar = settings.createGroup("Scrollbar");
-    private final SettingGroup sgSlider = settings.createGroup("Slider");
+    private final SettingGroup sgColors = settings.createGroup("Цвета интерфейса");
+    private final SettingGroup sgTextColors = settings.createGroup("Текст");
+    private final SettingGroup sgBackgroundColors = settings.createGroup("Фон");
+    private final SettingGroup sgOutline = settings.createGroup("Обводка");
+    private final SettingGroup sgSeparator = settings.createGroup("Разделители");
+    private final SettingGroup sgScrollbar = settings.createGroup("Полоса прокрутки");
+    private final SettingGroup sgSlider = settings.createGroup("Слайдеры");
     private final SettingGroup sgStarscript = settings.createGroup("Starscript");
 
-    // General
-
     public final Setting<Double> scale = sgGeneral.add(new DoubleSetting.Builder()
-        .name("scale")
-        .description("Scale of the GUI.")
-        .defaultValue(1)
+        .name("масштаб-интерфейса")
+        .description("Размер всех окон и кнопок. Для экрана iPhone 11 оптимально значение 1.15.")
+        .defaultValue(1.15)
         .min(0.75)
         .sliderRange(0.75, 4)
         .onSliderRelease()
@@ -61,22 +56,22 @@ public class MeteorGuiTheme extends GuiTheme {
     );
 
     public final Setting<AlignmentX> moduleAlignment = sgGeneral.add(new EnumSetting.Builder<AlignmentX>()
-        .name("module-alignment")
-        .description("How module titles are aligned.")
-        .defaultValue(AlignmentX.Center)
+        .name("выравнивание-названий")
+        .description("Выравнивание названий модулей внутри колонок.")
+        .defaultValue(AlignmentX.Left)
         .build()
     );
 
     public final Setting<Boolean> categoryIcons = sgGeneral.add(new BoolSetting.Builder()
-        .name("category-icons")
-        .description("Adds item icons to module categories.")
-        .defaultValue(false)
+        .name("иконки-вкладок")
+        .description("Отображать иконки предметов рядом с названиями категорий.")
+        .defaultValue(true)
         .build()
     );
 
     public final Setting<Boolean> hideHUD = sgGeneral.add(new BoolSetting.Builder()
-        .name("hide-HUD")
-        .description("Hide HUD when in GUI.")
+        .name("скрывать-HUD-в-меню")
+        .description("Скрывать игровые элементы интерфейса при открытии меню читов.")
         .defaultValue(false)
         .onChanged(v -> {
             if (mc.currentScreen instanceof WidgetScreen) mc.options.hudHidden = v;
@@ -84,89 +79,73 @@ public class MeteorGuiTheme extends GuiTheme {
         .build()
     );
 
-    // Colors
+    public final Setting<SettingColor> accentColor = color("accent", "Основной цвет выделения (#FFFFFF).", new SettingColor(255, 255, 255));
+    public final Setting<SettingColor> checkboxColor = color("checkbox", "Цвет активного чекбокса (#FFFFFF).", new SettingColor(255, 255, 255));
+    public final Setting<SettingColor> plusColor = color("plus", "Цвет кнопки добавления.", new SettingColor(230, 230, 230));
+    public final Setting<SettingColor> minusColor = color("minus", "Цвет кнопки удаления.", new SettingColor(158, 158, 158));
+    public final Setting<SettingColor> favoriteColor = color("favorite", "Цвет звезды избранного.", new SettingColor(255, 255, 255));
 
-    public final Setting<SettingColor> accentColor = color("accent", "Main color of the GUI.", new SettingColor(145, 61, 226));
-    public final Setting<SettingColor> checkboxColor = color("checkbox", "Color of checkbox.", new SettingColor(145, 61, 226));
-    public final Setting<SettingColor> plusColor = color("plus", "Color of plus button.", new SettingColor(50, 255, 50));
-    public final Setting<SettingColor> minusColor = color("minus", "Color of minus button.", new SettingColor(255, 50, 50));
-    public final Setting<SettingColor> favoriteColor = color("favorite", "Color of checked favorite button.", new SettingColor(250, 215, 0));
-
-    // Text
-
-    public final Setting<SettingColor> textColor = color(sgTextColors, "text", "Color of text.", new SettingColor(255, 255, 255));
-    public final Setting<SettingColor> textSecondaryColor = color(sgTextColors, "text-secondary-text", "Color of secondary text.", new SettingColor(150, 150, 150));
-    public final Setting<SettingColor> textHighlightColor = color(sgTextColors, "text-highlight", "Color of text highlighting.", new SettingColor(45, 125, 245, 100));
-    public final Setting<SettingColor> titleTextColor = color(sgTextColors, "title-text", "Color of title text.", new SettingColor(255, 255, 255));
-    public final Setting<SettingColor> loggedInColor = color(sgTextColors, "logged-in-text", "Color of logged in account name.", new SettingColor(45, 225, 45));
-    public final Setting<SettingColor> placeholderColor = color(sgTextColors, "placeholder", "Color of placeholder text.", new SettingColor(255, 255, 255, 20));
-
-    // Background
+    public final Setting<SettingColor> textColor = color(sgTextColors, "text", "Основной белый текст (#FFFFFF).", new SettingColor(255, 255, 255));
+    public final Setting<SettingColor> textSecondaryColor = color(sgTextColors, "text-secondary-text", "Приглушенный серый текст описаний (#9E9E9E).", new SettingColor(158, 158, 158));
+    public final Setting<SettingColor> textHighlightColor = color(sgTextColors, "text-highlight", "Цвет выделения при вводе текста.", new SettingColor(255, 255, 255, 65));
+    public final Setting<SettingColor> titleTextColor = color(sgTextColors, "title-text", "Цвет заголовков окон.", new SettingColor(255, 255, 255));
+    public final Setting<SettingColor> loggedInColor = color(sgTextColors, "logged-in-text", "Цвет активного аккаунта.", new SettingColor(255, 255, 255));
+    public final Setting<SettingColor> placeholderColor = color(sgTextColors, "placeholder", "Цвет подсказки в строке поиска.", new SettingColor(158, 158, 158, 140));
 
     public final ThreeStateColorSetting backgroundColor = new ThreeStateColorSetting(
             sgBackgroundColors,
             "background",
-            new SettingColor(20, 20, 20, 200),
-            new SettingColor(30, 30, 30, 200),
-            new SettingColor(40, 40, 40, 200)
+            new SettingColor(11, 11, 11, 224),
+            new SettingColor(22, 22, 22, 235),
+            new SettingColor(38, 38, 38, 245)
     );
 
-    public final Setting<SettingColor> moduleBackground = color(sgBackgroundColors, "module-background", "Color of module background when active.", new SettingColor(50, 50, 50));
-
-    // Outline
+    public final Setting<SettingColor> moduleBackground = color(sgBackgroundColors, "module-background", "Фон включенного модуля (#161616).", new SettingColor(22, 22, 22, 240));
 
     public final ThreeStateColorSetting outlineColor = new ThreeStateColorSetting(
             sgOutline,
             "outline",
-            new SettingColor(0, 0, 0),
-            new SettingColor(10, 10, 10),
-            new SettingColor(20, 20, 20)
+            new SettingColor(51, 51, 51),
+            new SettingColor(180, 180, 180),
+            new SettingColor(255, 255, 255)
     );
 
-    // Separator
-
-    public final Setting<SettingColor> separatorText = color(sgSeparator, "separator-text", "Color of separator text", new SettingColor(255, 255, 255));
-    public final Setting<SettingColor> separatorCenter = color(sgSeparator, "separator-center", "Center color of separators.", new SettingColor(255, 255, 255));
-    public final Setting<SettingColor> separatorEdges = color(sgSeparator, "separator-edges", "Color of separator edges.", new SettingColor(225, 225, 225, 150));
-
-    // Scrollbar
+    public final Setting<SettingColor> separatorText = color(sgSeparator, "separator-text", "Текст разделителя настроек.", new SettingColor(255, 255, 255));
+    public final Setting<SettingColor> separatorCenter = color(sgSeparator, "separator-center", "Центр линии разделителя.", new SettingColor(158, 158, 158));
+    public final Setting<SettingColor> separatorEdges = color(sgSeparator, "separator-edges", "Края линии разделителя.", new SettingColor(51, 51, 51, 180));
 
     public final ThreeStateColorSetting scrollbarColor = new ThreeStateColorSetting(
             sgScrollbar,
             "Scrollbar",
-            new SettingColor(30, 30, 30, 200),
-            new SettingColor(40, 40, 40, 200),
-            new SettingColor(50, 50, 50, 200)
+            new SettingColor(51, 51, 51, 210),
+            new SettingColor(110, 110, 110, 230),
+            new SettingColor(255, 255, 255, 255)
     );
-
-    // Slider
 
     public final ThreeStateColorSetting sliderHandle = new ThreeStateColorSetting(
             sgSlider,
             "slider-handle",
-            new SettingColor(130, 0, 255),
-            new SettingColor(140, 30, 255),
-            new SettingColor(150, 60, 255)
+            new SettingColor(220, 220, 220),
+            new SettingColor(240, 240, 240),
+            new SettingColor(255, 255, 255)
     );
 
-    public final Setting<SettingColor> sliderLeft = color(sgSlider, "slider-left", "Color of slider left part.", new SettingColor(100,35,170));
-    public final Setting<SettingColor> sliderRight = color(sgSlider, "slider-right", "Color of slider right part.", new SettingColor(50, 50, 50));
+    public final Setting<SettingColor> sliderLeft = color(sgSlider, "slider-left", "Активная шкала ползунка (#FFFFFF).", new SettingColor(255, 255, 255));
+    public final Setting<SettingColor> sliderRight = color(sgSlider, "slider-right", "Неактивная шкала ползунка (#333333).", new SettingColor(51, 51, 51));
 
-    // Starscript
-
-    private final Setting<SettingColor> starscriptText = color(sgStarscript, "starscript-text", "Color of text in Starscript code.", new SettingColor(169, 183, 198));
-    private final Setting<SettingColor> starscriptBraces = color(sgStarscript, "starscript-braces", "Color of braces in Starscript code.", new SettingColor(150, 150, 150));
-    private final Setting<SettingColor> starscriptParenthesis = color(sgStarscript, "starscript-parenthesis", "Color of parenthesis in Starscript code.", new SettingColor(169, 183, 198));
-    private final Setting<SettingColor> starscriptDots = color(sgStarscript, "starscript-dots", "Color of dots in starscript code.", new SettingColor(169, 183, 198));
-    private final Setting<SettingColor> starscriptCommas = color(sgStarscript, "starscript-commas", "Color of commas in starscript code.", new SettingColor(169, 183, 198));
-    private final Setting<SettingColor> starscriptOperators = color(sgStarscript, "starscript-operators", "Color of operators in Starscript code.", new SettingColor(169, 183, 198));
-    private final Setting<SettingColor> starscriptStrings = color(sgStarscript, "starscript-strings", "Color of strings in Starscript code.", new SettingColor(106, 135, 89));
-    private final Setting<SettingColor> starscriptNumbers = color(sgStarscript, "starscript-numbers", "Color of numbers in Starscript code.", new SettingColor(104, 141, 187));
-    private final Setting<SettingColor> starscriptKeywords = color(sgStarscript, "starscript-keywords", "Color of keywords in Starscript code.", new SettingColor(204, 120, 50));
-    private final Setting<SettingColor> starscriptAccessedObjects = color(sgStarscript, "starscript-accessed-objects", "Color of accessed objects (before a dot) in Starscript code.", new SettingColor(152, 118, 170));
+    private final Setting<SettingColor> starscriptText = color(sgStarscript, "starscript-text", "Текст Starscript.", new SettingColor(255, 255, 255));
+    private final Setting<SettingColor> starscriptBraces = color(sgStarscript, "starscript-braces", "Фигурные скобки.", new SettingColor(158, 158, 158));
+    private final Setting<SettingColor> starscriptParenthesis = color(sgStarscript, "starscript-parenthesis", "Круглые скобки.", new SettingColor(158, 158, 158));
+    private final Setting<SettingColor> starscriptDots = color(sgStarscript, "starscript-dots", "Точки.", new SettingColor(158, 158, 158));
+    private final Setting<SettingColor> starscriptCommas = color(sgStarscript, "starscript-commas", "Запятые.", new SettingColor(158, 158, 158));
+    private final Setting<SettingColor> starscriptOperators = color(sgStarscript, "starscript-operators", "Операторы.", new SettingColor(220, 220, 220));
+    private final Setting<SettingColor> starscriptStrings = color(sgStarscript, "starscript-strings", "Строки.", new SettingColor(240, 240, 240));
+    private final Setting<SettingColor> starscriptNumbers = color(sgStarscript, "starscript-numbers", "Числа.", new SettingColor(210, 210, 210));
+    private final Setting<SettingColor> starscriptKeywords = color(sgStarscript, "starscript-keywords", "Ключевые слова.", new SettingColor(255, 255, 255));
+    private final Setting<SettingColor> starscriptAccessedObjects = color(sgStarscript, "starscript-accessed-objects", "Объекты.", new SettingColor(190, 190, 190));
 
     public MeteorGuiTheme() {
-        super("Meteor");
+        super("EWZ Noir");
 
         settingsFactory = new DefaultSettingsWidgetFactory(this);
     }
@@ -178,11 +157,10 @@ public class MeteorGuiTheme extends GuiTheme {
                 .defaultValue(color)
                 .build());
     }
+
     private Setting<SettingColor> color(String name, String description, SettingColor color) {
         return color(sgColors, name, description, color);
     }
-
-    // Widgets
 
     @Override
     public WWindow window(WWidget icon, String title) {
@@ -295,8 +273,6 @@ public class MeteorGuiTheme extends GuiTheme {
         return w(new WMeteorFavorite(checked));
     }
 
-    // Colors
-
     @Override
     public Color textColor() {
         return textColor.get();
@@ -306,8 +282,6 @@ public class MeteorGuiTheme extends GuiTheme {
     public Color textSecondaryColor() {
         return textSecondaryColor.get();
     }
-
-    //     Starscript
 
     @Override
     public Color starscriptTextColor() {
@@ -359,8 +333,6 @@ public class MeteorGuiTheme extends GuiTheme {
         return starscriptAccessedObjects.get();
     }
 
-    // Other
-
     @Override
     public TextRenderer textRenderer() {
         return TextRenderer.get();
@@ -391,9 +363,9 @@ public class MeteorGuiTheme extends GuiTheme {
         private final Setting<SettingColor> normal, hovered, pressed;
 
         public ThreeStateColorSetting(SettingGroup group, String name, SettingColor c1, SettingColor c2, SettingColor c3) {
-            normal = color(group, name, "Color of " + name + ".", c1);
-            hovered = color(group, "hovered-" + name, "Color of " + name + " when hovered.", c2);
-            pressed = color(group, "pressed-" + name, "Color of " + name + " when pressed.", c3);
+            normal = color(group, name, "Цвет элемента " + name + ".", c1);
+            hovered = color(group, "hovered-" + name, "Цвет при наведении / касании.", c2);
+            pressed = color(group, "pressed-" + name, "Цвет при нажатии.", c3);
         }
 
         public SettingColor get() {
