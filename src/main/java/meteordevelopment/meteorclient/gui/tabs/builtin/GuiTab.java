@@ -21,7 +21,7 @@ import static meteordevelopment.meteorclient.MeteorClient.mc;
 
 public class GuiTab extends Tab {
     public GuiTab() {
-        super("GUI");
+        super("Тема");
     }
 
     @Override
@@ -45,7 +45,7 @@ public class GuiTab extends Tab {
         public void initWidgets() {
             WHorizontalList opts = add(theme.horizontalList()).expandX().widget();
 
-            opts.add(theme.label("Theme:"));
+            opts.add(theme.label("Тема:"));
             WDropdown<String> themeW = opts.add(theme.dropdown(GuiThemes.getNames(), GuiThemes.get().name)).widget();
             themeW.action = () -> {
                 GuiThemes.select(themeW.get());
@@ -54,10 +54,10 @@ public class GuiTab extends Tab {
                 tab.openScreen(GuiThemes.get());
             };
 
-            WButton resetLayout = opts.add(theme.button("Reset Layout")).expandX().widget();
+            WButton resetLayout = opts.add(theme.button("Сбросить окна")).expandX().widget();
             resetLayout.action = theme::clearWindowConfigs;
 
-            WButton reset = opts.add(theme.button("Reset Colors")).right().widget();
+            WButton reset = opts.add(theme.button("Сбросить цвета")).right().widget();
             reset.action = () -> {
                 theme.settings.reset();
                 mc.setScreen(null);
@@ -66,11 +66,11 @@ public class GuiTab extends Tab {
 
             WButton copyButton = opts.add(theme.button(GuiRenderer.COPY)).widget();
             copyButton.action = this::toClipboard;
-            copyButton.tooltip = "Copy config";
+            copyButton.tooltip = "Копировать настройки";
 
             WButton pasteButton = opts.add(theme.button(GuiRenderer.PASTE)).right().widget();
             pasteButton.action = this::fromClipboard;
-            pasteButton.tooltip = "Paste config";
+            pasteButton.tooltip = "Вставить настройки";
 
             add(theme.settings(theme.settings)).expandX();
         }

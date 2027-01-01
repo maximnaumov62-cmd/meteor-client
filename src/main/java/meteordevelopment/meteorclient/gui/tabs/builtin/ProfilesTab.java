@@ -59,7 +59,7 @@ public class ProfilesTab extends Tab {
     }
 
     public ProfilesTab() {
-        super("Profiles");
+        super("Профили");
     }
 
     @Override
@@ -87,13 +87,13 @@ public class ProfilesTab extends Tab {
             WHorizontalList l = add(theme.horizontalList()).expandX().widget();
 
             // Create
-            WButton create = l.add(theme.button("Create")).expandX().widget();
-            create.tooltip = "Create new profile";
+            WButton create = l.add(theme.button("Создать")).expandX().widget();
+            create.tooltip = "Создать новый профиль";
             create.action = () -> mc.setScreen(new EditProfileScreen(theme, null, this::reload));
 
             // Import
-            WButton importBtn = l.add(theme.button("Import")).expandX().widget();
-            importBtn.tooltip = "Import profile";
+            WButton importBtn = l.add(theme.button("Импорт")).expandX().widget();
+            importBtn.tooltip = "Импортировать профиль";
             importBtn.action = () -> {
                 try {
                     Profile imported = importProfile();
@@ -102,9 +102,9 @@ public class ProfilesTab extends Tab {
                 } catch (IOException e) {
                     MeteorClient.LOG.error("Error importing profile", e);
                     OkPrompt.create()
-                        .title("Failure importing profile")
-                        .message("There was an error importing the profile.")
-                        .message("Error: %d", e.getMessage())
+                        .title("Не удалось импортировать профиль")
+                        .message("Ошибка при импорте профиля.")
+                        .message("Ошибка: %s", e.getMessage())
                         .dontShowAgainCheckboxVisible(false)
                         .show();
                 }
@@ -118,14 +118,14 @@ public class ProfilesTab extends Tab {
             for (Profile profile : Profiles.get()) {
                 table.add(theme.label(profile.name.get())).expandCellX();
 
-                WConfirmedButton save = theme.confirmedButton("Save", "Confirm");
+                WConfirmedButton save = theme.confirmedButton("Сохранить", "Подтвердить");
                 save.action = profile::save;
                 table.add(save).right();
 
-                WButton load = table.add(theme.button("Load")).widget();
+                WButton load = table.add(theme.button("Загрузить")).widget();
                 load.action = profile::load;
 
-                WButton export = table.add(theme.button("Export")).widget();
+                WButton export = table.add(theme.button("Экспорт")).widget();
                 export.action = () -> mc.setScreen(new ExportProfileScreen(theme, profile));
 
                 WButton edit = table.add(theme.button(GuiRenderer.EDIT)).widget();
@@ -200,7 +200,7 @@ public class ProfilesTab extends Tab {
         private final Runnable action;
 
         public EditProfileScreen(GuiTheme theme, Profile profile, Runnable action) {
-            super(theme, profile == null ? "New Profile" : "Edit Profile");
+            super(theme, profile == null ? "Новый профиль" : "Изменить профиль");
 
             this.isNew = profile == null;
             this.profile = isNew ? new Profile() : profile;
@@ -214,7 +214,7 @@ public class ProfilesTab extends Tab {
 
             add(theme.horizontalSeparator()).expandX();
 
-            WButton save = add(theme.button(isNew ? "Create" : "Save")).expandX().widget();
+            WButton save = add(theme.button(isNew ? "Создать" : "Сохранить")).expandX().widget();
             save.action = () -> {
                 if (profile.getSafeFile() == null) return;
 
@@ -257,13 +257,13 @@ public class ProfilesTab extends Tab {
         private final Profile profile;
 
         public ExportProfileScreen(GuiTheme theme, Profile profile) {
-            super(theme, "Export Profile");
+            super(theme, "Экспорт профиля");
             this.profile = profile;
         }
 
         @Override
         public void initWidgets() {
-            add(theme.label("Select which profile settings to export."));
+            add(theme.label("Выберите, какие настройки экспортировать."));
 
             WContainer settingsContainer = add(theme.verticalList()).expandX().minWidth(400).widget();
 
@@ -276,7 +276,7 @@ public class ProfilesTab extends Tab {
 
             add(theme.horizontalSeparator()).expandX().widget();
 
-            WButton export = add(theme.button("Export profile")).expandX().widget();
+            WButton export = add(theme.button("Экспортировать")).expandX().widget();
             export.action = () -> {
                 exportProfile(profile, hud.checked, macros.checked, modules.checked, waypoints.checked);
                 close();
@@ -317,9 +317,9 @@ public class ProfilesTab extends Tab {
             } catch (IOException e) {
                 MeteorClient.LOG.error("Error serialising profile {} to a file", profile.name.get(), e);
                 OkPrompt.create()
-                    .title("Failure exporting profile")
-                    .message("There was an error serialising or exporting the profile %d.", profile.name.get())
-                    .message("Error: %d", e.getMessage())
+                    .title("Не удалось экспортировать профиль")
+                    .message("Ошибка при экспорте профиля %s.", profile.name.get())
+                    .message("Ошибка: %s", e.getMessage())
                     .dontShowAgainCheckboxVisible(false)
                     .show();
             }

@@ -220,6 +220,67 @@ public class GuiRenderer {
         tooltip = text;
     }
 
+    private static final int CORNER_SEGMENTS = 6;
+
+    public void roundedQuad(double x, double y, double width, double height, double radius, Color color) {
+        roundedQuad(x, y, width, height, radius, color, true, true);
+    }
+
+    /** Заливка со скруглением. Вершины обходятся так же, как в quad(), иначе грани отсечёт culling. */
+    public void roundedQuad(double x, double y, double width, double height, double radius, Color color, boolean roundTop, boolean roundBottom) {
+        if (width <= 0 || height <= 0) return;
+
+        double[] p = roundedPath(x, y, width, height, radius, roundTop, roundBottom);
+        double cx = x + width / 2;
+        double cy = y + height / 2;
+
+        for (int i = 0; i < p.length; i += 2) {
+            int j = (i + 2) % p.length;
+            r.triangle(cx, cy, p[i], p[i + 1], p[j], p[j + 1], color);
+        }
+    }
+
+    /** Скруглённая обводка заданной толщины, рисуется внутрь прямоугольника. */
+    public void roundedOutline(double x, double y, double width, double height, double radius, double thickness, Color color) {
+        if (width <= thickness * 2 || height <= thickness * 2) return;
+
+        double[] o = roundedPath(x, y, width, height, radius, true, true);
+        double[] in = roundedPath(x + thickness, y + thickness, width - thickness * 2, height - thickness * 2, Math.max(0, radius - thickness), true, true);
+
+        for (int i = 0; i < o.length; i += 2) {
+            int j = (i + 2) % o.length;
+            r.triangle(o[i], o[i + 1], o[j], o[j + 1], in[j], in[j + 1], color);
+            r.triangle(o[i], o[i + 1], in[j], in[j + 1], in[i], in[i + 1], color);
+        }
+    }
+
+    // Контур: левый верхний, левый нижний, правый нижний, правый верхний угол
+    private static double[] roundedPath(double x, double y, double width, double height, double radius, boolean roundTop, boolean roundBottom) {
+        double max = Math.max(0, Math.min(radius, Math.min(width, height) / 2));
+        double top = roundTop ? max : 0;
+        double bottom = roundBottom ? max : 0;
+
+        double[][] corners = {
+            { x + top, y + top, top, 90 },
+            { x + bottom, y + height - bottom, bottom, 180 },
+            { x + width - bottom, y + height - bottom, bottom, 270 },
+            { x + width - top, y + top, top, 0 }
+        };
+
+        double[] points = new double[4 * (CORNER_SEGMENTS + 1) * 2];
+        int n = 0;
+
+        for (double[] c : corners) {
+            for (int i = 0; i <= CORNER_SEGMENTS; i++) {
+                double a = Math.toRadians(c[3] + 90.0 * i / CORNER_SEGMENTS);
+                points[n++] = c[0] + Math.cos(a) * c[2];
+                points[n++] = c[1] - Math.sin(a) * c[2];
+            }
+        }
+
+        return points;
+    }
+
     public void quad(double x, double y, double width, double height, Color cTopLeft, Color cTopRight, Color cBottomRight, Color cBottomLeft) {
         r.quad(x, y, width, height, cTopLeft, cTopRight, cBottomRight, cBottomLeft);
     }

@@ -1,151 +1,48 @@
 /*
- * СОЗДАТЬ НОВЫЙ ФАЙЛ:
- * ПУТЬ: src/main/java/meteordevelopment/meteorclient/utils/RussianGuidePatch.java
+ * Часть форка EWZ. Лицензия GPL-3.0.
  */
 
 package meteordevelopment.meteorclient.utils;
 
+import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.systems.modules.Module;
 import meteordevelopment.meteorclient.systems.modules.Modules;
 
 import java.lang.reflect.Field;
-import java.util.HashMap;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-public class RussianGuidePatch {
-    private static final Map<String, String[]> GUIDES = new HashMap<>();
+/** Подменяет названия и описания модулей русскими инструкциями из assets/meteor-client/ewz/modules_ru.txt. */
+public final class RussianGuidePatch {
+    private static final Pattern SETTING = Pattern.compile("\\{([^}]+)}");
 
-    static {
-        // БОЙ
-        reg("kill-aura", "Авто-атака (KillAura)",
-            "ЧТО ДЕЛАЕТ: Автоматически бьет ближайших игроков и мобов. " +
-            "КАК НАСТРОИТЬ: Включите модуль, поставьте Range (дистанцию) на 3.2 - 3.6 для серверов с античитом. " +
-            "ПОЛЗУНКИ: Range — радиус удара в блоках; Delay — задержка между ударами (оставьте 1.9+ для критического урона).");
-
-        reg("crystal-aura", "Кристалл-аура (CrystalAura)",
-            "ЧТО ДЕЛАЕТ: Автоматически ставит и взрывает кристаллы Края вокруг врага. " +
-            "КАК НАСТРОИТЬ: Возьмите кристаллы в руку или хотбар, включите Place и Break. " +
-            "ПОЛЗУНКИ: Min Damage — минимальный урон врагу; Max Self Damage — защита, чтобы не взорвать самого себя.");
-
-        reg("auto-totem", "Авто-тотем (AutoTotem)",
-            "ЧТО ДЕЛАЕТ: Мгновенно перекладывает Тотем бессмертия в левую руку, если его там нет. " +
-            "КАК НАСТРОИТЬ: Просто включите — работает полностью автоматически. " +
-            "ПОЛЗУНКИ: Mode Strict — брать тотем только при малом здоровье; Smart — берет тотем при падении или взрыве.");
-
-        reg("criticals", "Криты (Criticals)",
-            "ЧТО ДЕЛАЕТ: Делает каждый ваш удар с руки или меча критическим без прыжка. " +
-            "КАК НАСТРОИТЬ: Включите модуль и выберите режим Packet (для обычных серверов) или Jump (для строгих античитов).");
-
-        reg("velocity", "Анти-откидывание (Velocity)",
-            "ЧТО ДЕЛАЕТ: Уменьшает или полностью убирает откидывание от ударов и стрел. " +
-            "ПОЛЗУНКИ: Horizontal и Vertical — процент откидывания по горизонтали и вертикали (0% = стоите как вкопанный).");
-
-        // ДВИЖЕНИЕ
-        reg("sprint", "Авто-бег (Sprint)",
-            "ЧТО ДЕЛАЕТ: Автоматически включает бег при движении вперед, освобождая кнопку на сенсорном экране iPhone. " +
-            "КАК НАСТРОИТЬ: Просто включите. Режим Rage позволяет бежать в любую сторону.");
-
-        reg("speed", "Ускорение (Speed)",
-            "ЧТО ДЕЛАЕТ: Увеличивает скорость бега и прыжков. " +
-            "КАК НАСТРОИТЬ: Выберите режим Strafe для плавного маневрирования. " +
-            "ПОЛЗУНКИ: Speed — множитель скорости (на серверах с античитом ставьте не выше 1.2 - 1.5).");
-
-        reg("flight", "Полет (Flight)",
-            "ЧТО ДЕЛАЕТ: Позволяет летать в режиме выживания. " +
-            "КАК НАСТРОИТЬ: Включите модуль и используйте кнопки прыжка/приседания для набора высоты. " +
-            "ПОЛЗУНКИ: Speed — скорость полета; Anti-Kick — легкое опускание вниз, чтобы сервер не кикнул за полет.");
-
-        reg("no-fall", "Без урона от падения (NoFall)",
-            "ЧТО ДЕЛАЕТ: Защищает от получения урона при падении с любой высоты. " +
-            "КАК НАСТРОИТЬ: Включите режим Packet — сервер будет считать, что вы всегда на земле.");
-
-        reg("step", "Авто-подъем на блоки (Step)",
-            "ЧТО ДЕЛАЕТ: Позволяет зашагивать на целые блоки и заборы без нажатия прыжка (очень удобно на телефоне). " +
-            "ПОЛЗУНКИ: Step Height — максимальная высота шага в блоках (1.0 = 1 блок, 2.0 = 2 блока).");
-
-        reg("jesus", "Ходьба по воде (Jesus)",
-            "ЧТО ДЕЛАЕТ: Позволяет ходить и бегать по поверхности воды и лавы как по твердому полу.");
-
-        // ВИЗУАЛЫ И ESP (ОПТИМИЗИРОВАНО ПОД IPHONE 11)
-        reg("esp", "Подсветка игроков и мобов (ESP)",
-            "ЧТО ДЕЛАЕТ: Рисует тонкие черно-белые рамки вокруг игроков и существ сквозь стены без потери FPS. " +
-            "КАК НАСТРОИТЬ: Используйте режим Box (3D-рамки) — он работает быстрее всего на чипе Apple A13.");
-
-        reg("tracers", "Линии к игрокам (Tracers)",
-            "ЧТО ДЕЛАЕТ: Проводит тонкие белые линии от центра экрана к ближайшим игрокам. " +
-            "ПОЛЗУНКИ: Max Distance — дальность отрисовки линий.");
-
-        reg("nametags", "Информативные ники (Nametags)",
-            "ЧТО ДЕЛАЕТ: Показывает крупный ник игрока, его здоровье в сердцах, броню и зачарования над головой. " +
-            "ПОЛЗУНКИ: Scale — размер таблички (для iPhone оптимально 1.2 - 1.5).");
-
-        reg("storage-esp", "Подсветка сундуков (StorageESP)",
-            "ЧТО ДЕЛАЕТ: Подсвечивает сундуки, шалкеры, печки и эндер-сундуки сквозь стены. " +
-            "КАК НАСТРОИТЬ: Выберите режим Box вместо Shader для стабильных 60+ FPS на iOS.");
-
-        reg("fullbright", "Ночное зрение (Fullbright)",
-            "ЧТО ДЕЛАЕТ: Делает светло как днем даже в самых глубоких пещерах и в Нижнем мире без факелов.");
-
-        reg("freecam", "Свободная камера (Freecam)",
-            "ЧТО ДЕЛАЕТ: Позволяет летать камерой сквозь стены и осматривать территорию, пока ваш персонаж стоит на месте.");
-
-        reg("xray", "Поиск руд (Xray)",
-            "ЧТО ДЕЛАЕТ: Делает камень и землю прозрачными, оставляя видимыми только алмазы, незерит и другие ценные руды.");
-
-        // МИР И СТРОИТЕЛЬСТВО
-        reg("scaffold", "Авто-мост (Scaffold)",
-            "ЧТО ДЕЛАЕТ: Автоматически ставит блоки из руки прямо под ноги при ходьбе (идеально для строительства мостов на телефоне). " +
-            "КАК НАСТРОИТЬ: Возьмите блоки в хотбар, включите модуль и просто идите вперед.");
-
-        reg("nuker", "Авто-копатель (Nuker)",
-            "ЧТО ДЕЛАЕТ: Автоматически ломает все блоки вокруг вас в заданном радиусе. " +
-            "ПОЛЗУНКИ: Range — радиус копания в блоках.");
-
-        reg("fast-break", "Быстрое копание (FastBreak)",
-            "ЧТО ДЕЛАЕТ: Убирает задержку между ломанием блоков и ускоряет добычу ресурсов.");
-
-        // ИГРОК И ИНВЕНТАРЬ
-        reg("auto-armor", "Авто-броня (AutoArmor)",
-            "ЧТО ДЕЛАЕТ: Автоматически надевает лучшую броню из инвентаря и заменяет сломанную.");
-
-        reg("auto-eat", "Авто-еда (AutoEat)",
-            "ЧТО ДЕЛАЕТ: Сам берет еду из инвентаря и кормит персонажа, когда шкала голода падает. " +
-            "ПОЛЗУНКИ: Hunger Threshold — при скольких единицах голода начинать есть (по умолчанию 16).");
-
-        reg("chest-stealer", "Быстрый лут сундуков (ChestStealer)",
-            "ЧТО ДЕЛАЕТ: Забирает или складывает все вещи из открытого сундука за доли секунды.");
-
-        reg("fast-use", "Быстрое использование (FastUse)",
-            "ЧТО ДЕЛАЕТ: Позволяет мгновенно кидать пузырьки опыта, снежки и ставить блоки без задержки.");
-
-        // УТИЛИТЫ И СЕРВЕР
-        reg("anti-afk", "Анти-АФК (AntiAFK)",
-            "ЧТО ДЕЛАЕТ: Не дает серверу кикнуть вас за бездействие, периодически поворачивая камеру или подпрыгивая.");
-
-        reg("auto-reconnect", "Авто-переподключение (AutoReconnect)",
-            "ЧТО ДЕЛАЕТ: Автоматически перезаходит на сервер при разрыве соединения или перезагрузке.");
-    }
-
-    private static void reg(String id, String ruTitle, String ruDesc) {
-        GUIDES.put(id, new String[]{ruTitle, ruDesc});
+    private RussianGuidePatch() {
     }
 
     public static void apply() {
+        Map<String, String[]> guides = Lang.load("modules_ru.txt");
+
         try {
-            Field titleField = Module.class.getDeclaredField("title");
-            Field descField = Module.class.getDeclaredField("description");
-            titleField.setAccessible(true);
-            descField.setAccessible(true);
+            Field title = Module.class.getDeclaredField("title");
+            Field description = Module.class.getDeclaredField("description");
+            title.setAccessible(true);
+            description.setAccessible(true);
 
             for (Module module : Modules.get().getAll()) {
-                String[] data = GUIDES.get(module.name);
-                if (data != null) {
-                    titleField.set(module, data[0]);
-                    descField.set(module, data[1]);
-                }
+                String[] row = guides.get(module.name);
+                if (row == null || row.length < 4) continue;
+
+                title.set(module, row[1]);
+                description.set(module, "ЧТО ДЕЛАЕТ: " + expand(row[2]) + "\nКАК НАСТРОИТЬ: " + expand(row[3]));
             }
-        } catch (Exception e) {
-            e.printStackTrace();
+        } catch (ReflectiveOperationException e) {
+            MeteorClient.LOG.error("Не удалось применить русификацию модулей", e);
         }
+    }
+
+    private static String expand(String text) {
+        Matcher matcher = SETTING.matcher(text);
+        return matcher.replaceAll(result -> Matcher.quoteReplacement("«" + Lang.setting(result.group(1)) + "»"));
     }
 }

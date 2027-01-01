@@ -5,7 +5,7 @@
 
 package meteordevelopment.meteorclient.systems.hud;
 
-import meteordevelopment.meteorclient.utils.Utils;
+import meteordevelopment.meteorclient.utils.Lang;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -33,7 +33,7 @@ public class HudElementInfo<T extends HudElement> {
     }
 
     public HudElementInfo(HudGroup group, String name, String description, Supplier<T> factory) {
-        this(group, name, Utils.nameToTitle(name), description, factory);
+        this(group, name, Lang.hudTitle(name), Lang.hudDescription(name, description), factory);
     }
 
     public Preset addPreset(String title, Consumer<T> callback) {

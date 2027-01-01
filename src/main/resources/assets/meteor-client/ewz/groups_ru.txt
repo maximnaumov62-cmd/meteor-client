@@ -1,0 +1,48 @@
+General|Основное
+Render|Отрисовка
+Targeting|Выбор цели
+Pause|Паузы
+Place|Установка
+Break|Ломание
+Damage|Урон
+Timing|Тайминги
+Switch|Смена предмета
+Whitelist|Список
+Visual|Вид
+Movement|Движение
+Player|Игрок
+Other|Прочее
+Misc|Разное
+Range|Дальность
+Colors|Цвета
+Color|Цвет
+Background|Фон
+Overlay|Наложения
+HUD|HUD
+World|Мир
+Entity|Существа
+Entities|Существа
+Inventory|Инвентарь
+Sorting|Сортировка
+Combat|Бой
+Blocks|Блоки
+Items|Предметы
+Chat|Чат
+Bind|Клавиша
+Safety|Безопасность
+Threshold|Пороги
+Crystals|Кристаллы
+Totem|Тотем
+Position|Позиция
+Scale|Размер
+Speed|Скорость
+Editor|Редактор
+Keybinding|Клавиши
+Appearance|Внешний вид
+Control|Управление
+Flight|Полёт
+Filter|Фильтр
+Output|Вывод
+Messages|Сообщения
+Face Place|Удар по лицу
+Surround|Окружение

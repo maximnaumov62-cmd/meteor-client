@@ -55,6 +55,15 @@ public class MeteorGuiTheme extends GuiTheme {
         .build()
     );
 
+    public final Setting<Double> cornerRadius = sgGeneral.add(new DoubleSetting.Builder()
+        .name("скругление-углов")
+        .description("Радиус скругления окон и кнопок. 0 — прямые углы.")
+        .defaultValue(6)
+        .min(0)
+        .sliderRange(0, 12)
+        .build()
+    );
+
     public final Setting<AlignmentX> moduleAlignment = sgGeneral.add(new EnumSetting.Builder<AlignmentX>()
         .name("выравнивание-названий")
         .description("Выравнивание названий модулей внутри колонок.")
@@ -71,7 +80,7 @@ public class MeteorGuiTheme extends GuiTheme {
 
     public final Setting<Boolean> hideHUD = sgGeneral.add(new BoolSetting.Builder()
         .name("скрывать-HUD-в-меню")
-        .description("Скрывать игровые элементы интерфейса при открытии меню читов.")
+        .description("Скрывать игровые элементы интерфейса при открытии меню EWZ.")
         .defaultValue(false)
         .onChanged(v -> {
             if (mc.currentScreen instanceof WidgetScreen) mc.options.hudHidden = v;
@@ -86,7 +95,7 @@ public class MeteorGuiTheme extends GuiTheme {
     public final Setting<SettingColor> favoriteColor = color("favorite", "Цвет звезды избранного.", new SettingColor(255, 255, 255));
 
     public final Setting<SettingColor> textColor = color(sgTextColors, "text", "Основной белый текст (#FFFFFF).", new SettingColor(255, 255, 255));
-    public final Setting<SettingColor> textSecondaryColor = color(sgTextColors, "text-secondary-text", "Приглушенный серый текст описаний (#9E9E9E).", new SettingColor(158, 158, 158));
+    public final Setting<SettingColor> textSecondaryColor = color(sgTextColors, "text-secondary-text", "Приглушенный серый текст описаний (#9E9E9E).", new SettingColor(150, 150, 155));
     public final Setting<SettingColor> textHighlightColor = color(sgTextColors, "text-highlight", "Цвет выделения при вводе текста.", new SettingColor(255, 255, 255, 65));
     public final Setting<SettingColor> titleTextColor = color(sgTextColors, "title-text", "Цвет заголовков окон.", new SettingColor(255, 255, 255));
     public final Setting<SettingColor> loggedInColor = color(sgTextColors, "logged-in-text", "Цвет активного аккаунта.", new SettingColor(255, 255, 255));
@@ -95,19 +104,19 @@ public class MeteorGuiTheme extends GuiTheme {
     public final ThreeStateColorSetting backgroundColor = new ThreeStateColorSetting(
             sgBackgroundColors,
             "background",
-            new SettingColor(11, 11, 11, 224),
-            new SettingColor(22, 22, 22, 235),
-            new SettingColor(38, 38, 38, 245)
+            new SettingColor(14, 14, 16, 215),
+            new SettingColor(34, 34, 38, 235),
+            new SettingColor(52, 52, 58, 245)
     );
 
-    public final Setting<SettingColor> moduleBackground = color(sgBackgroundColors, "module-background", "Фон включенного модуля (#161616).", new SettingColor(22, 22, 22, 240));
+    public final Setting<SettingColor> moduleBackground = color(sgBackgroundColors, "module-background", "Фон включенного модуля (#161616).", new SettingColor(40, 40, 44, 235));
 
     public final ThreeStateColorSetting outlineColor = new ThreeStateColorSetting(
             sgOutline,
             "outline",
-            new SettingColor(51, 51, 51),
-            new SettingColor(180, 180, 180),
-            new SettingColor(255, 255, 255)
+            new SettingColor(255, 255, 255, 40),
+            new SettingColor(255, 255, 255, 90),
+            new SettingColor(255, 255, 255, 180)
     );
 
     public final Setting<SettingColor> separatorText = color(sgSeparator, "separator-text", "Текст разделителя настроек.", new SettingColor(255, 255, 255));
@@ -131,7 +140,7 @@ public class MeteorGuiTheme extends GuiTheme {
     );
 
     public final Setting<SettingColor> sliderLeft = color(sgSlider, "slider-left", "Активная шкала ползунка (#FFFFFF).", new SettingColor(255, 255, 255));
-    public final Setting<SettingColor> sliderRight = color(sgSlider, "slider-right", "Неактивная шкала ползунка (#333333).", new SettingColor(51, 51, 51));
+    public final Setting<SettingColor> sliderRight = color(sgSlider, "slider-right", "Неактивная шкала ползунка (#333333).", new SettingColor(70, 70, 76));
 
     private final Setting<SettingColor> starscriptText = color(sgStarscript, "starscript-text", "Текст Starscript.", new SettingColor(255, 255, 255));
     private final Setting<SettingColor> starscriptBraces = color(sgStarscript, "starscript-braces", "Фигурные скобки.", new SettingColor(158, 158, 158));
@@ -145,7 +154,7 @@ public class MeteorGuiTheme extends GuiTheme {
     private final Setting<SettingColor> starscriptAccessedObjects = color(sgStarscript, "starscript-accessed-objects", "Объекты.", new SettingColor(190, 190, 190));
 
     public MeteorGuiTheme() {
-        super("Meteor");
+        super("EWZ");
 
         settingsFactory = new DefaultSettingsWidgetFactory(this);
     }
@@ -160,6 +169,12 @@ public class MeteorGuiTheme extends GuiTheme {
 
     private Setting<SettingColor> color(String name, String description, SettingColor color) {
         return color(sgColors, name, description, color);
+    }
+
+    public final Setting<SettingColor> headerColor = color(sgBackgroundColors, "header", "Фон заголовков окон.", new SettingColor(24, 24, 27, 245));
+
+    public double radius() {
+        return scale(cornerRadius.get());
     }
 
     @Override

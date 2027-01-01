@@ -19,7 +19,8 @@ public abstract class WTooltip extends WContainer implements WRoot {
 
     @Override
     public void init() {
-        add(theme.label(text)).pad(4);
+        // Ширина ограничена, чтобы длинные инструкции переносились по словам
+        add(theme.label(text, 420)).pad(8);
     }
 
     @Override

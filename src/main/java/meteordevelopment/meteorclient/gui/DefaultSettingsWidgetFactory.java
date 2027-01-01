@@ -5,6 +5,7 @@
 
 package meteordevelopment.meteorclient.gui;
 
+import meteordevelopment.meteorclient.utils.Lang;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import meteordevelopment.meteorclient.gui.renderer.GuiRenderer;
@@ -104,7 +105,7 @@ public class DefaultSettingsWidgetFactory extends SettingsWidgetFactory {
     }
 
     private void group(WVerticalList list, SettingGroup group, String filter, List<RemoveInfo> removeInfoList) {
-        WSection section = list.add(theme.section(group.name, group.sectionExpanded)).expandX().widget();
+        WSection section = list.add(theme.section(Lang.group(group.name), group.sectionExpanded)).expandX().widget();
         section.action = () -> group.sectionExpanded = section.isExpanded();
 
         WTable table = section.add(theme.table()).expandX().widget();
@@ -245,7 +246,7 @@ public class DefaultSettingsWidgetFactory extends SettingsWidgetFactory {
 
         WButton reset = list.add(theme.button(GuiRenderer.RESET)).expandCellX().right().widget();
         reset.action = keybind::resetBind;
-        reset.tooltip = "Reset";
+        reset.tooltip = "Сбросить";
     }
 
     private void blockW(WTable table, BlockSetting setting) {
@@ -253,7 +254,7 @@ public class DefaultSettingsWidgetFactory extends SettingsWidgetFactory {
 
         WItem item = list.add(theme.item(setting.get().asItem().getDefaultStack())).widget();
 
-        WButton select = list.add(theme.button("Select")).widget();
+        WButton select = list.add(theme.button("Выбрать")).widget();
         select.action = () -> {
             BlockSettingScreen screen = new BlockSettingScreen(theme, setting);
             screen.onClosed(() -> item.set(setting.get().asItem().getDefaultStack()));
@@ -283,7 +284,7 @@ public class DefaultSettingsWidgetFactory extends SettingsWidgetFactory {
 
         WItem item = list.add(theme.item(setting.get().asItem().getDefaultStack())).widget();
 
-        WButton select = list.add(theme.button("Select")).widget();
+        WButton select = list.add(theme.button("Выбрать")).widget();
         select.action = () -> {
             ItemSettingScreen screen = new ItemSettingScreen(theme, setting);
             screen.onClosed(() -> item.set(setting.get().getDefaultStack()));
@@ -349,7 +350,7 @@ public class DefaultSettingsWidgetFactory extends SettingsWidgetFactory {
         WHorizontalList list = table.add(theme.horizontalList()).expandX().widget();
         WItemWithLabel item = list.add(theme.itemWithLabel(setting.get().potion, I18n.translate(setting.get().potion.getItem().getTranslationKey()))).widget();
 
-        WButton button = list.add(theme.button("Select")).expandCellX().widget();
+        WButton button = list.add(theme.button("Выбрать")).expandCellX().widget();
         button.action = () -> {
             WidgetScreen screen = new PotionSettingScreen(theme, setting);
             screen.onClosed(() -> item.set(setting.get().potion));
@@ -364,7 +365,7 @@ public class DefaultSettingsWidgetFactory extends SettingsWidgetFactory {
         WHorizontalList list = table.add(theme.horizontalList()).expandX().widget();
         WLabel label = list.add(theme.label(setting.get().info.family())).widget();
 
-        WButton button = list.add(theme.button("Select")).expandCellX().widget();
+        WButton button = list.add(theme.button("Выбрать")).expandCellX().widget();
         button.action = () -> {
             WidgetScreen screen = new FontFaceSettingScreen(theme, setting);
             screen.onClosed(() -> label.set(setting.get().info.family()));
@@ -484,7 +485,7 @@ public class DefaultSettingsWidgetFactory extends SettingsWidgetFactory {
             ((WHorizontalList) c2).spacing *= 2;
         }
 
-        WButton button = c2.add(theme.button("Select")).expandCellX().widget();
+        WButton button = c2.add(theme.button("Выбрать")).expandCellX().widget();
         button.action = action;
 
         if (addCount) c2.add(new WSelectedCountLabel(setting).color(theme.textSecondaryColor()));
@@ -498,7 +499,7 @@ public class DefaultSettingsWidgetFactory extends SettingsWidgetFactory {
             setting.reset();
             if (action != null) action.run();
         };
-        reset.tooltip = "Reset";
+        reset.tooltip = "Сбросить";
     }
 
     private static class WSelectedCountLabel extends WMeteorLabel {

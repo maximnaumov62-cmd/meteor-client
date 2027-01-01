@@ -31,8 +31,6 @@ import static meteordevelopment.meteorclient.utils.Utils.getWindowWidth;
 
 public class ModulesScreen extends TabScreen {
     private WCategoryController controller;
-    private WLabel infoTitle;
-    private WLabel infoDesc;
     private String searchQuery = "";
 
     public ModulesScreen(GuiTheme theme) {
@@ -41,11 +39,15 @@ public class ModulesScreen extends TabScreen {
 
     @Override
     public void initWidgets() {
-        // Верхняя панель быстрого поиска
-        WHorizontalList topSearch = add(theme.horizontalList()).pad(6).widget();
-        topSearch.add(theme.label("Поиск: ", true));
+        controller = add(new WCategoryController()).widget();
 
-        WTextBox searchBox = topSearch.add(theme.textBox(searchQuery, "Введите название или описание (RU / EN)...")).minWidth(320).expandX().widget();
+        // Нижняя панель: подсказка, поиск и профили
+        WVerticalList bottom = add(theme.verticalList()).bottom().centerX().pad(8).widget();
+        bottom.add(theme.label("ЛКМ — включить. ПКМ — настройки. Наведите на модуль, чтобы увидеть инструкцию.").color(theme.textSecondaryColor())).centerX();
+
+        WHorizontalList bar = bottom.add(theme.horizontalList()).centerX().widget();
+
+        WTextBox searchBox = bar.add(theme.textBox(searchQuery, "Поиск модуля...")).minWidth(320).widget();
         searchBox.setFocused(true);
         searchBox.action = () -> {
             searchQuery = searchBox.get().trim();
@@ -53,40 +55,25 @@ public class ModulesScreen extends TabScreen {
         };
 
         if (!searchQuery.isEmpty()) {
-            WButton clearBtn = topSearch.add(theme.button("Очистить")).widget();
-            clearBtn.action = () -> {
+            WButton clear = bar.add(theme.button("Очистить")).widget();
+            clear.action = () -> {
                 searchQuery = "";
                 reload();
             };
         }
 
-        // Основная область с колонками категорий
-        controller = add(new WCategoryController()).widget();
+        WButton save = bar.add(theme.button("Скопировать профиль")).widget();
+        save.action = this::toClipboard;
 
-        // Нижняя информационная панель-подсказка для новичка
-        WVerticalList infoBox = add(theme.verticalList()).pad(8).expandX().widget();
-        infoBox.add(theme.horizontalSeparator("СПРАВКА ПО МОДУЛЮ")).expandX();
-        infoTitle = infoBox.add(theme.label("Наведите или нажмите на модуль, чтобы увидеть инструкцию", true)).expandX().widget();
-        infoDesc = infoBox.add(theme.label("Левый клик / касание — включить или выключить. Правый клик / долгое нажатие — открыть настройки ползунков.", false)).expandX().widget();
+        WButton load = bar.add(theme.button("Вставить профиль")).widget();
+        load.action = this::fromClipboard;
+    }
 
-        // Кнопки сохранения / загрузки конфига внизу
-        WHorizontalList bottomList = add(theme.horizontalList()).pad(4).widget();
-
-        WButton save = bottomList.add(theme.button("Сохранить профиль")).widget();
-        save.action = () -> {
-            NbtCompound tag = new NbtCompound();
-            tag.put("modules", Modules.get().toTag());
-            NbtUtils.toClipboard(tag);
-        };
-
-        WButton load = bottomList.add(theme.button("Загрузить профиль")).widget();
-        load.action = () -> {
-            NbtCompound tag = NbtUtils.fromClipboard();
-            if (tag != null && tag.contains("modules")) {
-                Modules.get().fromTag(tag.getCompound("modules").orElseThrow());
-                reload();
-            }
-        };
+    @Override
+    public void reload() {
+        super.reload();
+        // clear() удаляет и панель вкладок, поэтому добавляем её заново
+        addDirect(theme.topBar()).top().centerX();
     }
 
     protected WWindow createCategory(WContainer c, Category category, List<Module> moduleList) {
@@ -136,7 +123,6 @@ public class ModulesScreen extends TabScreen {
 
     protected class WCategoryController extends WContainer {
         public final List<WWindow> windows = new ArrayList<>();
-        private Cell<WWindow> searchWindow;
 
         @Override
         public void init() {
@@ -153,14 +139,15 @@ public class ModulesScreen extends TabScreen {
             }
 
             if (!searchQuery.isEmpty()) {
-                searchWindow = add(createSearch(this));
+                // createSearch сам добавляет окно; повторный add рисовал его дважды
+                windows.add(createSearch(this));
             }
         }
 
         @Override
         protected void onCalculateWidgetPositions() {
             double pad = theme.scale(4);
-            double h = theme.scale(40);
+            double h = theme.scale(48);
 
             double x = this.x + pad;
             double y = this.y + h;

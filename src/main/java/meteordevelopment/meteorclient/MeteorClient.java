@@ -1,6 +1,8 @@
 /*
  * This file is part of the Meteor Client distribution (https://github.com/MeteorDevelopment/meteor-client).
  * Copyright (c) Meteor Development.
+ *
+ * Изменено для форка EWZ (2027).
  */
 
 package meteordevelopment.meteorclient;
@@ -46,6 +48,7 @@ import java.io.File;
 import java.lang.invoke.MethodHandles;
 
 public class MeteorClient implements ClientModInitializer {
+    // Технический идентификатор: на него завязаны ресурсы, конфиги и аддоны
     public static final String MOD_ID = "meteor-client";
     public static final ModMetadata MOD_META;
     public static final String NAME;
@@ -69,79 +72,79 @@ public class MeteorClient implements ClientModInitializer {
         String versionString = MOD_META.getVersion().getFriendlyString();
         if (versionString.contains("-")) versionString = versionString.split("-")[0];
 
-        // When building and running through IntelliJ and not Gradle it doesn't replace the version so just use a dummy
+        // При запуске из IntelliJ без Gradle версия не подставляется, поэтому используется заглушка
         if (versionString.equals("${version}")) versionString = "0.0.0";
 
         VERSION = new Version(versionString);
-        BUILD_NUMBER = MOD_META.getCustomValue(MeteorClient.MOD_ID + ":build_number").getAsString();
+        BUILD_NUMBER = MOD_META.getCustomValue(MOD_ID + ":build_number").getAsString();
     }
 
     @Override
     public void onInitializeClient() {
+        // Метод вызывается дважды: сначала Fabric, затем миксин MinecraftClient
         if (INSTANCE == null) {
             INSTANCE = this;
             return;
         }
 
-        // Global minecraft client accessor
+        // Глобальный доступ к клиенту Minecraft
         mc = MinecraftClient.getInstance();
 
         if (FabricLoader.getInstance().isDevelopmentEnvironment()) {
-            LOG.info("Force loading mixins");
+            LOG.info("Принудительная загрузка миксинов");
             MixinEnvironment.getCurrentEnvironment().audit();
         }
 
-        LOG.info("Initializing {}", NAME);
+        LOG.info("Инициализация {}", NAME);
 
-        // Pre-load (iOS optimization: DiscordPresence disabled)
-        if (!FOLDER.exists()) {
-            FOLDER.getParentFile().mkdirs();
-            FOLDER.mkdir();
+        // Папка мода
+        if (!FOLDER.exists() && !FOLDER.mkdirs()) {
+            LOG.warn("Не удалось создать папку мода: {}", FOLDER.getAbsolutePath());
         }
 
-        // Register addons
+        // Регистрация аддонов
         AddonManager.init();
 
-        // Register event handlers
+        // Регистрация обработчиков событий
         AddonManager.ADDONS.forEach(addon -> {
             try {
                 EVENT_BUS.registerLambdaFactory(addon.getPackage(), (lookupInMethod, klass) -> (MethodHandles.Lookup) lookupInMethod.invoke(null, klass, MethodHandles.lookup()));
             } catch (AbstractMethodError e) {
-                throw new RuntimeException("Addon \"%s\" is too old and cannot be ran.".formatted(addon.name), e);
+                throw new RuntimeException("Аддон «%s» устарел и не может быть запущен.".formatted(addon.name), e);
             }
         });
 
-        // Register init classes
+        // Регистрация классов инициализации
         ReflectInit.registerPackages();
 
-        // Pre init
+        // Предварительная инициализация
         ReflectInit.init(PreInit.class);
 
-        // Register module categories
+        // Категории модулей
         Categories.init();
 
-        // Load systems
+        // Системы
         Systems.init();
 
-        // Subscribe after systems are loaded
+        // Подписка на события после загрузки систем
         EVENT_BUS.subscribe(this);
 
-        // Initialise addons
+        // Инициализация аддонов
         AddonManager.ADDONS.forEach(MeteorAddon::onInitialize);
 
-        // Sort modules after addons have added their own
-        Modules.get().sortModules();
-
-        // Apply Russian localization and beginner guides
+        // Русификация и инструкции: до сортировки, чтобы порядок учитывал русские названия
         RussianGuidePatch.apply();
 
-        // Load configs
+        // Сортировка модулей, включая добавленные аддонами
+        Modules.get().sortModules();
+
+        // Загрузка конфигов
         Systems.load();
 
-        // Post init
+        // Завершающая инициализация
         ReflectInit.init(PostInit.class);
 
-        // Save on shutdown
+        // Сохранение при выходе
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             OnlinePlayers.leave();
             Systems.save();
@@ -175,7 +178,7 @@ public class MeteorClient implements ClientModInitializer {
         else if (Utils.canOpenGui()) Tabs.get().getFirst().openScreen(GuiThemes.get());
     }
 
-    // Hide HUD
+    // Скрытие HUD
 
     private boolean wasWidgetScreen, wasHudHiddenRoot;
 
@@ -184,8 +187,8 @@ public class MeteorClient implements ClientModInitializer {
         if (event.screen instanceof WidgetScreen) {
             if (!wasWidgetScreen) wasHudHiddenRoot = mc.options.hudHidden;
             if (GuiThemes.get().hideHUD() || wasHudHiddenRoot) {
-                // Always show the MC HUD in the HUD editor screen since people like
-                // to align some items with the hotbar or chat
+                // В редакторе HUD стандартный HUD всегда виден,
+                // чтобы выравнивать элементы по хотбару и чату
                 mc.options.hudHidden = !(event.screen instanceof HudEditorScreen);
             }
         } else {
@@ -197,6 +200,6 @@ public class MeteorClient implements ClientModInitializer {
     }
 
     public static Identifier identifier(String path) {
-        return Identifier.of(MeteorClient.MOD_ID, path);
+        return Identifier.of(MOD_ID, path);
     }
 }

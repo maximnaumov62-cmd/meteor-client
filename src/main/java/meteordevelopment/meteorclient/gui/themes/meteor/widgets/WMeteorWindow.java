@@ -6,6 +6,7 @@
 package meteordevelopment.meteorclient.gui.themes.meteor.widgets;
 
 import meteordevelopment.meteorclient.gui.renderer.GuiRenderer;
+import meteordevelopment.meteorclient.gui.themes.meteor.MeteorGuiTheme;
 import meteordevelopment.meteorclient.gui.themes.meteor.MeteorWidget;
 import meteordevelopment.meteorclient.gui.widgets.WWidget;
 import meteordevelopment.meteorclient.gui.widgets.containers.WWindow;
@@ -23,7 +24,7 @@ public class WMeteorWindow extends WWindow implements MeteorWidget {
     @Override
     protected void onRender(GuiRenderer renderer, double mouseX, double mouseY, double delta) {
         if (expanded || animProgress > 0) {
-            renderer.quad(x, y + header.height, width, height - header.height, theme().backgroundColor.get());
+            renderer.roundedQuad(x, y + header.height, width, height - header.height, theme().radius(), theme().backgroundColor.get(), false, true);
         }
     }
 
@@ -34,7 +35,11 @@ public class WMeteorWindow extends WWindow implements MeteorWidget {
 
         @Override
         protected void onRender(GuiRenderer renderer, double mouseX, double mouseY, double delta) {
-            renderer.quad(this, theme().accentColor.get());
+            MeteorGuiTheme theme = theme();
+            boolean open = expanded || animProgress > 0;
+
+            renderer.roundedQuad(x, y, width, height, theme.radius(), theme.headerColor.get(), true, !open);
+            if (open) renderer.quad(x, y + height - theme.scale(1), width, theme.scale(1), theme.outlineColor.get());
         }
     }
 }

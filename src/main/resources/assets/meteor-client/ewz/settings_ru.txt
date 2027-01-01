@@ -1,0 +1,270 @@
+mode|Режим
+shape-mode|Вид фигуры
+line-color|Цвет линий
+side-color|Цвет граней
+color|Цвет
+render|Отрисовка
+rotate|Поворачиваться
+scale|Масштаб
+delay|Задержка
+entities|Существа
+background|Фон
+background-color|Цвет фона
+blocks|Блоки
+walls-range|Дальность сквозь стены
+custom-scale|Свой масштаб
+swing|Взмах рукой
+swing-hand|Взмах рукой
+place-range|Дальность установки
+range|Дальность
+target-range|Дальность до цели
+name|Название
+ignore-friends|Не трогать друзей
+place-delay|Задержка установки
+anti-break|Беречь инструмент
+blocks-per-tick|Блоков за такт
+only-on-ground|Только на земле
+auto-switch|Авто-выбор предмета
+height|Высота
+width|Ширина
+depth|Глубина
+whitelist|Белый список
+blacklist|Чёрный список
+list-mode|Тип списка
+target-priority|Приоритет цели
+speed|Скорость
+items|Предметы
+item|Предмет
+distance|Расстояние
+ignore-self|Не учитывать себя
+shadow|Тень
+alignment|Выравнивание
+timer|Ускорение таймера
+center|По центру
+ignore-own|Не учитывать свои
+swap-back|Вернуть предмет
+health|Здоровье
+health-threshold|Порог здоровья
+hunger-threshold|Порог голода
+predict-movement|Упреждать движение
+keybind|Клавиша
+random|Случайно
+rotation|Поворот
+border|Рамка
+air-place|Ставить в воздухе
+modules|Модули
+min-damage|Мин. урон
+max-damage|Макс. урон
+max-self-damage|Макс. урон по себе
+anti-suicide|Защита от самоподрыва
+break-delay|Задержка ломания
+break-range|Дальность ломания
+pause-on-use|Пауза при использовании
+pause-on-mine|Пауза при копании
+pause-on-lag|Пауза при лагах
+pause-on-eat|Пауза во время еды
+pause-on-drink|Пауза во время питья
+pause-baritone|Приостанавливать Baritone
+pause-auras|Приостанавливать ауры
+priority|Приоритет
+switch-delay|Задержка смены
+swap-delay|Задержка смены
+cooldown|Перезарядка
+sneak|Приседать
+sprint|Бег
+jump|Прыжок
+horizontal-speed|Скорость по горизонтали
+vertical-speed|Скорость по вертикали
+messages|Сообщения
+message|Сообщение
+texture|Текстура
+opacity|Прозрачность
+color-mode|Режим цвета
+position|Позиция
+search-inventory|Искать в инвентаре
+min-health|Мин. здоровье
+totem-pops|Срабатывания тотема
+only-on-click|Только по клику
+only-on-look|Только по взгляду
+only-on-weapon|Только с оружием
+radius|Радиус
+pitch|Угол вверх-вниз
+yaw|Угол по сторонам
+type|Тип
+chat|Чат
+chat-info|Сообщения в чат
+enabled|Включено
+bind|Клавиша
+particles|Частицы
+prefix|Префикс
+text|Текст
+text-scale|Размер текста
+text-color|Цвет текста
+custom-font|Свой шрифт
+shape|Форма
+fill-opacity|Прозрачность заливки
+outline-width|Толщина контура
+glow-multiplier|Яркость свечения
+fade-distance|Дистанция затухания
+tracers|Линии к целям
+max-distance|Макс. дальность
+weapon|Оружие
+threshold|Порог
+effects|Эффекты
+double-height|В два блока
+only-in-hole|Только в яме
+only-in-holes|Только в яме
+simulation-steps|Шаги симуляции
+move-speed|Скорость движения
+move-type|Способ движения
+ground-check|Проверять землю
+auto-disable|Авто-выключение
+auto-toggle|Авто-выключение
+turn-off|Выключать
+toggle-on-death|Выключать при смерти
+toggle-on-damage|Выключать при уроне
+charge|Натяжение
+target-slot|Целевой слот
+min-threshold|Начинать ниже
+max-threshold|Заканчивать выше
+exp-slot|Слот опыта
+preferred-protection|Предпочтительная защита
+ping|Пинг
+dimension|Измерение
+gamemode|Режим игры
+durability|Прочность
+C2S-packets|Пакеты на сервер
+S2C-packets|Пакеты от сервера
+accurate|Точный расчёт
+accurate-latency|Точный пинг
+advanced|Расширенный режим
+allow-egap|Зачарованные яблоки
+always|Всегда
+amount|Количество
+anti-spam|Защита от спама
+attacking-entities|Атаковать при использовании
+auto-cast|Авто-заброс
+auto-take-off|Авто-взлёт
+bar-spacing|Отступ полос
+block-interact|Действия с блоками
+block-mine|Копание блоков
+block-to-use|Какой блок
+blocked-effects|Отключаемые эффекты
+boost|Сила ускорения
+bottom-mode|Низ
+top-mode|Верх
+brand|Имя клиента
+breaking|При ломании
+placing|При установке
+camera-distance|Расстояние камеры
+camera-sensitivity|Чувствительность камеры
+cancel-blink|Клавиша отмены
+check-saddle|Только с седлом
+climb-speed|Скорость подъёма
+clip|Сквозь блоки
+connected|Объединять
+coords-protection|Защита координат
+copy-inv|Копировать инвентарь
+custom-range|Своя дальность
+delay-left|Задержка левой кнопки
+delay-right|Задержка правой кнопки
+mode-left|Левая кнопка
+mode-right|Правая кнопка
+dip-on-sneak|Нырять приседом
+disable-on-input|Выключать при управлении
+display-when|Когда показывать
+edge-distance|Расстояние до края
+end-sky|Небо Края
+entity-hit|Удары по существам
+expand|Расширение
+exposed-only|Только открытые
+extra-block-reach|Доп. дальность блоков
+extra-entity-reach|Доп. дальность существ
+fall-distance|Высота падения
+fall-speed|Скорость спуска
+fast-tower|Быстрый столб
+fire-overlay|Огонь на экране
+firework-duration|Сила рывка
+friction|Трение
+fuel-items|Топливо
+smeltable-items|Что плавить
+full-height|Во весь рост
+guis|Окна меню
+horizontal-radius|Радиус по горизонтали
+horizontal-range|Дальность по горизонтали
+vertical-radius|Радиус по вертикали
+vertical-range|Дальность по вертикали
+ip|Адрес
+port|Порт
+jump-if|Когда прыгать
+jump-multiplier|Множитель прыжка
+keep-sprint|Не прерывать бег
+knockback-horizontal|Отбрасывание вбок
+knockback-vertical|Отбрасывание вверх
+light-level|Уровень света
+line-1-messages|Тексты строки 1
+line-2-messages|Тексты строки 2
+log-exceptions|Писать ошибки
+log-to-chat|Писать в чат
+log-to-file|Писать в файл
+look-mode|Режим взгляда
+maintain-level|Держать высоту
+max-death-positions|Помнить смертей
+max-sections|Длина следа
+min-count|Мин. остаток
+minimum-distance|Мин. расстояние
+minimum-fall-distance|Мин. высота
+minimum-storage-count|Мин. хранилищ
+modifier|Множитель
+multiplier|Множитель
+nausea|Тошнота
+nether-roof|Потолок Нижнего мира
+offhand|Левая рука
+only-friends|Только друзья
+only-pick|Только киркой
+only-when-holding-a-pickaxe|Только с киркой
+out-of-water|Без воды
+packet-mine|Пакетная добыча
+pages|Страницы
+pitch-angle|Наклон взгляда
+yaw-angle|Направление взгляда
+place-in|Куда ставить
+potion|Зелье
+prefer|Предпочитать
+pull|Тянуть вниз
+pull-speed|Сила притяжения
+pulse-delay|Период отправки
+pumpkin-overlay|Тыква на экране
+random-rotation|Случайный поворот
+render-time|Время показа
+repair-blocks|Блоки для починки
+safe-step|Безопасный шаг
+scroll-sensitivity|Чувствительность колеса
+search-radius|Радиус поиска
+selection-bind|Клавиша выделения
+shader|Шейдер
+skin-protect|Скрывать скины
+sorting-enabled|Сортировка
+sorting-key|Клавиша сортировки
+soul-sand|Песок душ
+web|Паутина
+sounds|Звуки
+spin|Вращение
+spoof-brand|Подменять имя
+sprint-mode|Режим бега
+stack|Объединять
+stay-on|Оставлять включённым
+storage-blocks|Какие хранилища
+strafe-speed|Скорость стрейфа
+vanilla-speed|Обычная скорость
+strength|Сила
+swing-speed|Скорость взмаха
+tablist-size|Размер списка
+target-babies|Трогать детёнышей
+target-blocks|Что добывать
+tick-delay|Задержка в тактах
+time|Время
+timestamps|Время сообщений
+unloaded-chunks|Незагруженные чанки
+visual-range|Вход в поле зрения
+zoom|Кратность

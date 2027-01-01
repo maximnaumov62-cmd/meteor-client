@@ -66,7 +66,8 @@ public abstract class WTopBar extends WHorizontalList {
             double pad = pad();
             Color color = getButtonColor(pressed || (mc.currentScreen instanceof TabScreen && ((TabScreen) mc.currentScreen).tab == tab), mouseOver);
 
-            renderer.quad(x, y, width, height, color);
+            double inset = theme.scale(3);
+            renderer.roundedQuad(x + inset, y + inset, width - inset * 2, height - inset * 2, theme.scale(5), color);
             renderer.text(tab.name, x + pad, y + pad, getNameColor(), false);
         }
     }

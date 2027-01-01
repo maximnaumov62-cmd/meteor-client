@@ -103,7 +103,7 @@ public class HudElementScreen extends WindowScreen {
         WHorizontalList bottomList = add(theme.horizontalList()).expandX().widget();
 
         //   Active
-        bottomList.add(theme.label("Active:"));
+        bottomList.add(theme.label("Включён:"));
         WCheckbox active = bottomList.add(theme.checkbox(element.isActive())).widget();
         active.action = () -> {
             if (element.isActive() != active.checked) element.toggle();

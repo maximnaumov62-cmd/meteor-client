@@ -51,7 +51,7 @@ public class WMeteorModule extends WPressable implements MeteorWidget {
 
         if (titleWidth == 0) titleWidth = theme.textWidth(title);
 
-        width = pad + titleWidth + pad + theme.scale(14);
+        width = pad + titleWidth + pad + theme.scale(16);
         height = pad + theme.textHeight() + pad;
     }
 
@@ -74,20 +74,18 @@ public class WMeteorModule extends WPressable implements MeteorWidget {
         animationProgress2 = MathHelper.clamp(animationProgress2, 0, 1);
 
         if (animationProgress1 > 0) {
-            renderer.quad(x, y, width * animationProgress1, height, theme.moduleBackground.get());
+            renderer.roundedQuad(x + s * 2, y + s, (width - s * 4) * animationProgress1, height - s * 2, theme.radius(), theme.moduleBackground.get());
         }
 
         if (animationProgress2 > 0) {
-            renderer.quad(x, y + height * (1 - animationProgress2) / 2, theme.scale(2.5), height * animationProgress2, theme.accentColor.get());
+            renderer.roundedQuad(x + s * 3, y + s * 3 + (height - s * 6) * (1 - animationProgress2) / 2, theme.scale(2.5), (height - s * 6) * animationProgress2, theme.scale(1.25), theme.accentColor.get());
         }
 
-        Color borderColor = (mouseOver || module.isActive()) ? theme.outlineColor.get(true, false) : theme.outlineColor.get();
-        renderer.quad(x, y, width, s, borderColor);
-        renderer.quad(x, y + height - s, width, s, borderColor);
-        renderer.quad(x, y, s, height, borderColor);
-        renderer.quad(x + width - s, y, s, height, borderColor);
+        if (mouseOver || module.isActive()) {
+            renderer.roundedOutline(x + s * 2, y + s, width - s * 4, height - s * 2, theme.radius(), s, theme.outlineColor.get());
+        }
 
-        double x = this.x + pad + theme.scale(3);
+        double x = this.x + pad + theme.scale(5);
         double w = width - pad * 2;
 
         if (theme.moduleAlignment.get() == AlignmentX.Center) {
