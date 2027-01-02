@@ -42,7 +42,7 @@ public class WMeteorModule extends WPressable implements MeteorWidget {
 
     @Override
     public double pad() {
-        return theme.scale(6);
+        return theme.scale(7);
     }
 
     @Override
@@ -67,17 +67,15 @@ public class WMeteorModule extends WPressable implements MeteorWidget {
         double pad = pad();
         double s = theme.scale(1);
 
-        animationProgress1 += delta * 6 * ((module.isActive() || mouseOver) ? 1 : -1);
-        animationProgress1 = MathHelper.clamp(animationProgress1, 0, 1);
+        // Плавное приближение к цели с замедлением в конце
+        animationProgress1 += ((module.isActive() || mouseOver ? 1 : 0) - animationProgress1) * Math.min(1, delta * 12);
+        animationProgress2 += ((module.isActive() ? 1 : 0) - animationProgress2) * Math.min(1, delta * 14);
 
-        animationProgress2 += delta * 8 * (module.isActive() ? 1 : -1);
-        animationProgress2 = MathHelper.clamp(animationProgress2, 0, 1);
-
-        if (animationProgress1 > 0) {
+        if (animationProgress1 > 0.01) {
             renderer.roundedQuad(x + s * 2, y + s, (width - s * 4) * animationProgress1, height - s * 2, theme.radius(), theme.moduleBackground.get());
         }
 
-        if (animationProgress2 > 0) {
+        if (animationProgress2 > 0.01) {
             renderer.roundedQuad(x + s * 3, y + s * 3 + (height - s * 6) * (1 - animationProgress2) / 2, theme.scale(2.5), (height - s * 6) * animationProgress2, theme.scale(1.25), theme.accentColor.get());
         }
 
@@ -88,13 +86,24 @@ public class WMeteorModule extends WPressable implements MeteorWidget {
         double x = this.x + pad + theme.scale(5);
         double w = width - pad * 2;
 
+        String label = title;
+        double labelWidth = titleWidth;
+        double available = w - theme.scale(5);
+
+        if (labelWidth > available) {
+            int length = title.length();
+            while (length > 1 && theme.textWidth(title.substring(0, length) + "…") > available) length--;
+            label = title.substring(0, length) + "…";
+            labelWidth = theme.textWidth(label);
+        }
+
         if (theme.moduleAlignment.get() == AlignmentX.Center) {
-            x += w / 2 - titleWidth / 2;
+            x += w / 2 - labelWidth / 2;
         } else if (theme.moduleAlignment.get() == AlignmentX.Right) {
-            x += w - titleWidth;
+            x += w - labelWidth;
         }
 
         Color textCol = module.isActive() ? theme.textColor() : (mouseOver ? theme.textColor() : theme.textSecondaryColor());
-        renderer.text(title, x, y + pad, textCol, false);
+        renderer.text(label, x, y + pad, textCol, false);
     }
 }

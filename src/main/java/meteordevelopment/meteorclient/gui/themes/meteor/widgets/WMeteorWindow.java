@@ -28,6 +28,25 @@ public class WMeteorWindow extends WWindow implements MeteorWidget {
         }
     }
 
+    @Override
+    public boolean render(GuiRenderer renderer, double mouseX, double mouseY, double delta) {
+        boolean result = super.render(renderer, mouseX, mouseY, delta);
+
+        // Уголок изменения размера: три точки по диагонали
+        if (visible && resizable && expanded) {
+            MeteorGuiTheme theme = theme();
+            double d = theme.scale(3);
+            double right = x + width - theme.scale(5) - d;
+            double bottom = y + height - theme.scale(5) - d;
+
+            renderer.roundedQuad(right, bottom, d, d, d / 2, theme.textColor.get());
+            renderer.roundedQuad(right - d * 2, bottom, d, d, d / 2, theme.textSecondaryColor.get());
+            renderer.roundedQuad(right, bottom - d * 2, d, d, d / 2, theme.textSecondaryColor.get());
+        }
+
+        return result;
+    }
+
     private class WMeteorHeader extends WHeader {
         public WMeteorHeader(WWidget icon) {
             super(icon);

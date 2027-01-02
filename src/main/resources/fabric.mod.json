@@ -3,9 +3,11 @@
   "name": "EWZ",
   "id": "meteor-client",
   "version": "${version}",
-  "description": "EWZ: утилитарный клиентский мод. Модифицированный форк Meteor Client (GPL-3.0).",
+  "description": "EWZ — клиентский мод от MaxNaum. На базе Meteor Client (GPL-3.0).",
   "authors": [
-    "EWZ",
+    "MaxNaum"
+  ],
+  "contributors": [
     "MineGame159",
     "squidoodly",
     "seasnail"
@@ -40,7 +42,9 @@
   },
   "depends": {
     "java": ">=21",
-    "minecraft": ["${minecraft_version}"],
+    "minecraft": [
+      "${minecraft_version}"
+    ],
     "fabricloader": ">=${loader_version}"
   },
   "breaks": {

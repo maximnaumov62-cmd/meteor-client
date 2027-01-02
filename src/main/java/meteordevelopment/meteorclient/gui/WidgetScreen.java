@@ -258,7 +258,7 @@ public abstract class WidgetScreen extends Screen {
         mouseX *= s;
         mouseY *= s;
 
-        animProgress += (delta / 20 * 14) * (closing ? -1 : 1);
+        animProgress += (delta / 20 * 10) * (closing ? -1 : 1);
         animProgress = MathHelper.clamp(animProgress, 0, 1);
 
         if (closing && (animProgress == 0 || parent != null)) {
@@ -276,7 +276,7 @@ public abstract class WidgetScreen extends Screen {
         theme.beforeRender();
 
         RENDERER.begin(context);
-        RENDERER.setAlpha(animProgress);
+        RENDERER.setAlpha(1 - Math.pow(1 - animProgress, 3));
         root.render(RENDERER, mouseX, mouseY, delta / 20);
         RENDERER.setAlpha(1);
         RENDERER.end();

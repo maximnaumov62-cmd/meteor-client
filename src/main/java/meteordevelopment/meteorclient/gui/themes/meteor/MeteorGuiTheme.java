@@ -58,9 +58,9 @@ public class MeteorGuiTheme extends GuiTheme {
     public final Setting<Double> cornerRadius = sgGeneral.add(new DoubleSetting.Builder()
         .name("скругление-углов")
         .description("Радиус скругления окон и кнопок. 0 — прямые углы.")
-        .defaultValue(6)
+        .defaultValue(8)
         .min(0)
-        .sliderRange(0, 12)
+        .sliderRange(0, 14)
         .build()
     );
 

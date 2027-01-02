@@ -268,3 +268,6 @@ timestamps|Время сообщений
 unloaded-chunks|Незагруженные чанки
 visual-range|Вход в поле зрения
 zoom|Кратность
+show-description|Показывать описание
+only-active|Только включённые
+show-macros|Показывать макросы

@@ -6,6 +6,8 @@
 package meteordevelopment.meteorclient.gui.screens;
 
 import meteordevelopment.meteorclient.gui.GuiTheme;
+import meteordevelopment.meteorclient.gui.renderer.GuiRenderer;
+import meteordevelopment.meteorclient.gui.themes.meteor.MeteorGuiTheme;
 import meteordevelopment.meteorclient.gui.tabs.TabScreen;
 import meteordevelopment.meteorclient.gui.tabs.Tabs;
 import meteordevelopment.meteorclient.gui.utils.Cell;
@@ -42,8 +44,8 @@ public class ModulesScreen extends TabScreen {
         controller = add(new WCategoryController()).widget();
 
         // Нижняя панель: подсказка, поиск и профили
-        WVerticalList bottom = add(theme.verticalList()).bottom().centerX().pad(8).widget();
-        bottom.add(theme.label("ЛКМ — включить. ПКМ — настройки. Наведите на модуль, чтобы увидеть инструкцию.").color(theme.textSecondaryColor())).centerX();
+        WVerticalList bottom = add(new WBottomPanel()).bottom().centerX().pad(8).widget();
+        bottom.add(theme.label("ЛКМ — включить. ПКМ — настройки. Уголок окна — изменить размер.").color(theme.textSecondaryColor())).centerX();
 
         WHorizontalList bar = bottom.add(theme.horizontalList()).centerX().widget();
 
@@ -86,6 +88,7 @@ public class ModulesScreen extends TabScreen {
         w.view.scrollOnlyWhenMouseOver = true;
         w.view.hasScrollBar = false;
         w.view.spacing = 0;
+        makeResizable(w);
 
         for (Module module : moduleList) {
             WWidget modWidget = theme.module(module, module.title);
@@ -105,6 +108,7 @@ public class ModulesScreen extends TabScreen {
         w.view.scrollOnlyWhenMouseOver = true;
         w.view.hasScrollBar = false;
         w.view.spacing = 0;
+        makeResizable(w);
 
         String q = searchQuery.toLowerCase();
 
@@ -119,6 +123,32 @@ public class ModulesScreen extends TabScreen {
         }
 
         return w;
+    }
+
+    private void makeResizable(WWindow window) {
+        window.resizable = true;
+        window.bottomReserve = theme.textHeight() * 2 + theme.scale(48);
+    }
+
+    /** Подложка под подсказкой и поиском: отдельный слой, поэтому текст модулей не просвечивает. */
+    protected class WBottomPanel extends WVerticalList {
+        @Override
+        public boolean render(GuiRenderer renderer, double mouseX, double mouseY, double delta) {
+            double p = theme.scale(6);
+            renderer.scissorStart(x - p, y - p, width + p * 2, height + p * 2);
+            boolean result = super.render(renderer, mouseX, mouseY, delta);
+            renderer.scissorEnd();
+            return result;
+        }
+
+        @Override
+        protected void onRender(GuiRenderer renderer, double mouseX, double mouseY, double delta) {
+            if (!(theme instanceof MeteorGuiTheme meteor)) return;
+
+            double p = theme.scale(6);
+            renderer.roundedQuad(x - p, y - p, width + p * 2, height + p * 2, meteor.radius(), meteor.headerColor.get());
+            renderer.roundedOutline(x - p, y - p, width + p * 2, height + p * 2, meteor.radius(), theme.scale(1), meteor.outlineColor.get());
+        }
     }
 
     protected class WCategoryController extends WContainer {

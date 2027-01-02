@@ -41,6 +41,14 @@ public abstract class WWindow extends WVerticalList {
 
     private boolean propagateEventsExpanded;
 
+    /** Можно ли менять размер за правый нижний угол. Требует заданного id. */
+    public boolean resizable;
+    /** Высота снизу экрана, которую окно не должно занимать. */
+    public double bottomReserve;
+
+    private boolean resizing;
+    private double grabX, grabY;
+
     public WWindow(WWidget icon, String title) {
         this.icon = icon;
         this.title = title;
@@ -61,6 +69,108 @@ public abstract class WWindow extends WVerticalList {
     }
 
     protected abstract WHeader header(WWidget icon);
+
+    private double gripStrip() {
+        return theme.scale(14);
+    }
+
+    private double minResizeWidth() {
+        return Math.max(header.width, theme.scale(110));
+    }
+
+    @Override
+    public void calculateSize() {
+        if (resizable) {
+            WindowConfig config = theme.getWindowConfig(id);
+            header.calculateSize();
+
+            double top = config.y != -1 ? config.y : theme.scale(48);
+            double limit = Math.max(theme.scale(60), getWindowHeight() - bottomReserve - top - header.height - gripStrip());
+            double custom = config.height - header.height - gripStrip();
+
+            view.maxHeight = config.height > 0 ? Math.min(limit, Math.max(theme.scale(40), custom)) : limit;
+        }
+
+        super.calculateSize();
+    }
+
+    @Override
+    protected void onCalculateSize() {
+        super.onCalculateSize();
+        if (!resizable || !expanded) return;
+
+        WindowConfig config = theme.getWindowConfig(id);
+        if (config.width > 0) width = Math.max(config.width, minResizeWidth());
+        if (config.height > 0) height = header.height + view.maxHeight;
+        height += gripStrip();
+    }
+
+    private boolean isOverGrip(double mx, double my) {
+        return mx >= x + width - theme.scale(24) && mx <= x + width && my >= y + height - theme.scale(18) && my <= y + height;
+    }
+
+    @Override
+    public boolean mouseClicked(Click click, boolean doubled) {
+        if (resizable && expanded && isOverGrip(click.x(), click.y())) {
+            WindowConfig config = theme.getWindowConfig(id);
+
+            // Правый клик по уголку возвращает стандартный размер
+            if (click.button() == GLFW_MOUSE_BUTTON_RIGHT) {
+                config.width = config.height = -1;
+                invalidate();
+                return true;
+            }
+
+            pinWindows();
+            config.width = width;
+            config.height = height;
+            grabX = x + width - click.x();
+            grabY = y + height - click.y();
+            resizing = true;
+            return true;
+        }
+
+        return super.mouseClicked(click, doubled);
+    }
+
+    /** Закрепляет все соседние окна, чтобы они не прыгали во время изменения размера. */
+    private void pinWindows() {
+        if (!(parent instanceof WContainer container)) return;
+
+        for (Cell<?> cell : container.cells) {
+            if (cell.widget() instanceof WWindow window && window.id != null) {
+                WindowConfig config = theme.getWindowConfig(window.id);
+                config.x = window.x;
+                config.y = window.y;
+            }
+        }
+    }
+
+    @Override
+    public void onMouseMoved(double mouseX, double mouseY, double lastMouseX, double lastMouseY) {
+        if (!resizing) return;
+
+        WindowConfig config = theme.getWindowConfig(id);
+        double newWidth = Math.round(MathHelper.clamp(mouseX + grabX - x, minResizeWidth(), Math.max(minResizeWidth(), getWindowWidth() - x)));
+        double minHeight = header.height + theme.scale(40) + gripStrip();
+        double newHeight = Math.round(MathHelper.clamp(mouseY + grabY - y, minHeight, Math.max(minHeight, getWindowHeight() - bottomReserve - y)));
+
+        if (newWidth != config.width || newHeight != config.height) {
+            config.width = newWidth;
+            config.height = newHeight;
+            invalidate();
+        }
+    }
+
+    @Override
+    public boolean mouseReleased(Click click) {
+        if (resizing) {
+            resizing = false;
+            return true;
+        }
+
+        return super.mouseReleased(click);
+    }
 
     @Override
     public <T extends WWidget> Cell<T> add(T widget) {
@@ -115,7 +225,7 @@ public abstract class WWindow extends WVerticalList {
         if (!visible) return true;
 
         boolean scissor = (animProgress != 0 && animProgress != 1) || (expanded && animProgress != 1);
-        if (scissor) renderer.scissorStart(x, y, width, (height - header.height) * animProgress + header.height);
+        if (scissor) renderer.scissorStart(x, y, width, (height - header.height) * (1 - Math.pow(1 - animProgress, 3)) + header.height);
         boolean toReturn = super.render(renderer, mouseX, mouseY, delta);
         if (scissor) renderer.scissorEnd();
 
@@ -208,7 +318,11 @@ public abstract class WWindow extends WVerticalList {
             if (dragging) {
                 dragging = false;
 
-                if (!dragged) setExpanded(!expanded);
+                if (!dragged) {
+                    setExpanded(!expanded);
+                    WWindow.this.invalidate();
+                }
+                else if (resizable) WWindow.this.invalidate();
             }
 
             return false;

@@ -12,10 +12,10 @@ import net.minecraft.item.Items;
 public class Categories {
     public static final Category Combat = new Category("Бой", Items.NETHERITE_SWORD.getDefaultStack());
     public static final Category Movement = new Category("Движение", Items.FEATHER.getDefaultStack());
-    public static final Category Render = new Category("Визуалы и ESP", Items.ENDER_EYE.getDefaultStack());
-    public static final Category World = new Category("Мир и Строительство", Items.GRASS_BLOCK.getDefaultStack());
-    public static final Category Player = new Category("Игрок и Инвентарь", Items.CHEST.getDefaultStack());
-    public static final Category Misc = new Category("Утилиты и Сервер", Items.COMMAND_BLOCK.getDefaultStack());
+    public static final Category Render = new Category("Визуалы", Items.ENDER_EYE.getDefaultStack());
+    public static final Category World = new Category("Мир", Items.GRASS_BLOCK.getDefaultStack());
+    public static final Category Player = new Category("Игрок", Items.CHEST.getDefaultStack());
+    public static final Category Misc = new Category("Разное", Items.COMMAND_BLOCK.getDefaultStack());
 
     public static boolean REGISTERING;
 

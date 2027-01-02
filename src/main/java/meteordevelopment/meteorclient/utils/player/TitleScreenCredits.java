@@ -82,6 +82,16 @@ public class TitleScreenCredits {
     private static void add(MeteorAddon addon) {
         Credit credit = new Credit(addon);
 
+        if (addon == MeteorClient.ADDON) {
+            credit.text.append(Text.literal("EWZ — Создатель: MaxNaum").formatted(Formatting.WHITE));
+            credits.add(credit);
+
+            Credit base = new Credit(addon);
+            base.text.append(Text.literal("на базе Meteor Client (GPL-3.0)").formatted(Formatting.GRAY));
+            credits.add(base);
+            return;
+        }
+
         credit.text.append(Text.literal(addon.name).styled(style -> style.withColor(addon.color.getPacked())));
         credit.text.append(Text.literal(" by ").formatted(Formatting.GRAY));
 

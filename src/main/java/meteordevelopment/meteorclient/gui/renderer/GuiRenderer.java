@@ -255,7 +255,7 @@ public class GuiRenderer {
     }
 
     // Контур: левый верхний, левый нижний, правый нижний, правый верхний угол
-    private static double[] roundedPath(double x, double y, double width, double height, double radius, boolean roundTop, boolean roundBottom) {
+    public static double[] roundedPath(double x, double y, double width, double height, double radius, boolean roundTop, boolean roundBottom) {
         double max = Math.max(0, Math.min(radius, Math.min(width, height) / 2));
         double top = roundTop ? max : 0;
         double bottom = roundBottom ? max : 0;

@@ -73,6 +73,10 @@ public class GuiTab extends Tab {
             pasteButton.tooltip = "Вставить настройки";
 
             add(theme.settings(theme.settings)).expandX();
+
+            add(theme.horizontalSeparator("О клиенте")).expandX();
+            add(theme.label("EWZ — Создатель: MaxNaum"));
+            add(theme.label("На базе Meteor Client, лицензия GPL-3.0").color(theme.textSecondaryColor()));
         }
 
         @Override
