@@ -9,20 +9,20 @@ import meteordevelopment.meteorclient.gui.GuiTheme;
 import meteordevelopment.meteorclient.gui.tabs.Tab;
 import meteordevelopment.meteorclient.gui.tabs.TabScreen;
 import meteordevelopment.meteorclient.gui.tabs.WindowTabScreen;
-import meteordevelopment.meteorclient.gui.widgets.WLabel;
 import meteordevelopment.meteorclient.gui.widgets.containers.WTable;
 import meteordevelopment.meteorclient.gui.widgets.input.WDropdown;
 import meteordevelopment.meteorclient.gui.widgets.pressable.WButton;
+import meteordevelopment.meteorclient.utils.player.ChatUtils;
 import meteordevelopment.meteorclient.utils.textures.PackMixer;
 import net.minecraft.client.gui.screen.Screen;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
 
 public class TexturesTab extends Tab {
     private static final String KEEP = "Как в игре";
+    private static String lastStatus = "";
 
     public TexturesTab() {
         super("Текстуры");
@@ -70,31 +70,34 @@ public class TexturesTab extends Tab {
                 table.row();
             }
 
-            WLabel status = add(theme.label("Паки кладите в папку resourcepacks (найдено: " + (packs.size() - 1) + ").", 420)).widget();
+            add(theme.label("Паки кладите в папку resourcepacks (найдено: " + (packs.size() - 1) + ").", 420));
+            if (!lastStatus.isEmpty()) add(theme.label(lastStatus, 420));
 
             WButton apply = add(theme.button("Применить")).expandX().widget();
-            apply.action = () -> apply(config, status);
+            apply.action = () -> apply(config);
 
             WButton reset = add(theme.button("Вернуть стандартные")).expandX().widget();
             reset.action = () -> {
                 config.clear();
-                apply(config, status);
-                reload();
+                apply(config);
             };
 
             WButton refresh = add(theme.button("Обновить список паков")).expandX().widget();
             refresh.action = this::reload;
         }
 
-        private void apply(Properties config, WLabel status) {
+        private void apply(Properties config) {
             try {
-                PackMixer.saveConfig(config);
-                PackMixer.build(config);
-                status.set("Готово: ресурсы перезагружаются.");
-            } catch (IOException | RuntimeException e) {
+                List<String> problems = PackMixer.build(config);
+                problems.forEach(problem -> ChatUtils.warning("%s", problem));
+                lastStatus = problems.isEmpty() ? "Готово: ресурсы перезагружаются." : String.join("\n", problems);
+            } catch (Exception | OutOfMemoryError e) {
                 MeteorClient.LOG.error("Не удалось собрать пак", e);
-                status.set("Ошибка: подробности в логе.");
+                lastStatus = "Ошибка: пак не изменён, подробности в логе.";
             }
+
+            // Перерисовываем, чтобы сброшенный выбор был виден в списках
+            reload();
         }
     }
 }

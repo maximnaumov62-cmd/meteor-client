@@ -11,10 +11,14 @@ import net.minecraft.resource.ResourcePackManager;
 import net.minecraft.resource.ResourceType;
 import net.minecraft.util.Identifier;
 
+import com.google.gson.JsonParser;
+
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
 import java.io.Writer;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
@@ -151,7 +155,7 @@ public final class PackMixer {
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(packsDir())) {
             for (Path path : stream) {
                 String name = path.getFileName().toString();
-                if (name.equals(NAME)) continue;
+                if (name.equals(NAME) || name.equals(NAME + ".tmp")) continue;
                 if (Files.isDirectory(path) || name.toLowerCase(Locale.ROOT).endsWith(".zip")) names.add(name);
             }
         } catch (IOException e) {
@@ -162,10 +166,17 @@ public final class PackMixer {
         return names;
     }
 
-    public static void build(Properties config) throws IOException {
+    /**
+     * Собирает пак во временную папку и только потом подменяет им рабочий.
+     *
+     * @return список проблем для показа игроку; сломанный выбор сбрасывается в конфиге
+     */
+    public static List<String> build(Properties config) throws IOException {
+        List<String> problems = new ArrayList<>();
         Path out = packsDir().resolve(NAME);
-        delete(out);
-        Files.createDirectories(out);
+        Path temp = packsDir().resolve(NAME + ".tmp");
+        PackGuard.delete(temp);
+        Files.createDirectories(temp);
 
         boolean changed = false;
 
@@ -173,27 +184,72 @@ public final class PackMixer {
             String source = config.getProperty(category.name(), "");
             if (source.isEmpty()) continue;
 
-            Path pack = packsDir().resolve(source);
-            if (!Files.exists(pack)) continue;
+            int copied = 0;
 
-            changed |= copy(pack, category, out) > 0;
+            try {
+                Path pack = packsDir().resolve(source);
+                if (Files.exists(pack)) copied = copy(pack, category, temp);
+            } catch (Exception | OutOfMemoryError e) {
+                MeteorClient.LOG.error("Не удалось прочитать пак {}", source, e);
+            }
+
+            if (copied == 0) {
+                config.remove(category.name());
+                problems.add("«" + category.title + "»: в паке " + source + " нет пригодных файлов, выбор сброшен.");
+            }
+            else {
+                changed = true;
+
+                if (category == Category.Sky) {
+                    convertOldSky(temp);
+
+                    if (!Files.exists(temp.resolve(TEXTURES + "environment")) && Files.exists(temp.resolve("assets/minecraft/optifine/sky"))) {
+                        problems.add("В паке только небо OptiFine: без мода на скайбоксы оно не видно.");
+                    }
+                }
+            }
         }
 
         Preset preset = preset(config);
 
         if (preset != Preset.Standard) {
             for (Category category : Category.values()) {
-                for (String item : category.items()) changed |= applyPreset(preset, category, item, out);
+                for (String item : category.items()) {
+                    try {
+                        changed |= applyPreset(preset, category, item, temp);
+                    } catch (Exception | OutOfMemoryError e) {
+                        MeteorClient.LOG.error("Пропущена текстура {}", item, e);
+                        Files.deleteIfExists(temp.resolve(TEXTURES + "item/" + item + ".png"));
+                        problems.add("Пропущен предмет " + item + ": повреждённая текстура.");
+                    }
+                }
             }
         }
 
         if (changed) {
-            Files.writeString(out.resolve("pack.mcmeta"),
+            Files.writeString(temp.resolve("pack.mcmeta"),
                 "{\"pack\":{\"description\":\"Сборка EWZ\",\"min_format\":75,\"max_format\":75}}", StandardCharsets.UTF_8);
+            Files.writeString(temp.resolve(PackGuard.VERSION_FILE), PackGuard.VERSION);
         }
-        else delete(out);
 
-        enable(changed);
+        saveConfig(config);
+        PackGuard.delete(out);
+
+        if (changed) {
+            Files.move(temp, out);
+            PackGuard.arm();
+        }
+        else PackGuard.delete(temp);
+
+        try {
+            enable(changed);
+        } catch (Exception e) {
+            MeteorClient.LOG.error("Не удалось включить пак", e);
+            PackGuard.delete(out);
+            problems.add("Не удалось включить пак, изменения отменены.");
+        }
+
+        return problems;
     }
 
     public static Preset preset(Properties config) {
@@ -220,56 +276,107 @@ public final class PackMixer {
         if (before.equals(after)) mc.reloadResources();
     }
 
+    private interface Source {
+        InputStream open() throws IOException;
+    }
+
+    private static final int MAX_FILE = 32 * 1024 * 1024;
+    private static final int MAX_SIDE = 4096;
+
     private static int copy(Path pack, Category category, Path out) throws IOException {
-        int count = 0;
+        Map<String, Source> files = new HashMap<>();
+        Map<String, Integer> depth = new HashMap<>();
 
         if (Files.isDirectory(pack)) {
-            try (var files = Files.walk(pack)) {
-                for (Path file : (Iterable<Path>) files.filter(Files::isRegularFile)::iterator) {
-                    String path = pack.relativize(file).toString().replace('\\', '/');
-                    if (!category.matches(path)) continue;
-
-                    try (InputStream in = Files.newInputStream(file)) {
-                        write(out, path, in);
-                        count++;
-                    }
+            try (var walk = Files.walk(pack, 12)) {
+                for (Path file : (Iterable<Path>) walk.filter(Files::isRegularFile)::iterator) {
+                    String name = pack.relativize(file).toString().replace('\\', '/');
+                    index(files, depth, name, () -> Files.newInputStream(file));
                 }
             }
 
-            return count;
+            return extract(files, category, out);
         }
 
         try (ZipFile zip = new ZipFile(pack.toFile())) {
-            // Некоторые архивы содержат пак во вложенной папке
-            String prefix = "";
-            int best = Integer.MAX_VALUE;
-
             for (ZipEntry entry : Collections.list(zip.entries())) {
-                String name = entry.getName();
-
-                if ((name.equals("pack.mcmeta") || name.endsWith("/pack.mcmeta")) && name.length() < best) {
-                    best = name.length();
-                    prefix = name.substring(0, name.length() - "pack.mcmeta".length());
-                }
+                if (!entry.isDirectory()) index(files, depth, entry.getName(), () -> zip.getInputStream(entry));
             }
 
-            for (ZipEntry entry : Collections.list(zip.entries())) {
-                if (entry.isDirectory() || !entry.getName().startsWith(prefix)) continue;
+            return extract(files, category, out);
+        }
+    }
 
-                String path = entry.getName().substring(prefix.length());
-                if (!category.matches(path)) continue;
+    /** Отрезает лишние корневые папки перед assets/ или mcpatcher/ и приводит пути к одному виду. */
+    private static void index(Map<String, Source> files, Map<String, Integer> depth, String name, Source source) {
+        if (name.startsWith("__MACOSX/")) return;
 
-                try (InputStream in = zip.getInputStream(entry)) {
-                    write(out, path, in);
-                    count++;
-                }
+        String slashed = "/" + name;
+        int at = slashed.indexOf("/assets/");
+        String path;
+
+        if (at >= 0) path = slashed.substring(at + 1);
+        else {
+            at = slashed.indexOf("/mcpatcher/sky/");
+            if (at < 0) return;
+            path = "assets/minecraft/" + slashed.substring(at + 1);
+        }
+
+        path = path.replace("assets/minecraft/mcpatcher/sky/", "assets/minecraft/optifine/sky/");
+
+        // Если одинаковый файл лежит в нескольких местах, берём ближайший к корню
+        Integer previous = depth.get(path);
+
+        if (previous == null || at < previous) {
+            files.put(path, source);
+            depth.put(path, at);
+        }
+    }
+
+    private static int extract(Map<String, Source> files, Category category, Path out) {
+        int count = 0;
+
+        for (Map.Entry<String, Source> file : files.entrySet()) {
+            String path = file.getKey();
+            if (!category.matches(path)) continue;
+
+            try (InputStream in = file.getValue().open()) {
+                byte[] data = in.readNBytes(MAX_FILE + 1);
+                validate(path, data);
+                write(out, path, data);
+                count++;
+            } catch (Exception | OutOfMemoryError e) {
+                MeteorClient.LOG.error("Пропущен повреждённый файл {}", path, e);
             }
         }
 
         return count;
     }
 
-    private static void write(Path out, String path, InputStream in) throws IOException {
+    private static void validate(String path, byte[] data) throws IOException {
+        if (data.length > MAX_FILE) throw new IOException("Файл слишком большой");
+
+        String lower = path.toLowerCase(Locale.ROOT);
+
+        if (lower.endsWith(".png")) {
+            // Размер проверяется по заголовку до распаковки, чтобы не исчерпать память телефона
+            if (data.length < 24 || data[1] != 'P' || data[2] != 'N' || data[3] != 'G') throw new IOException("Это не PNG");
+
+            ByteBuffer header = ByteBuffer.wrap(data, 16, 8);
+            int width = header.getInt();
+            int height = header.getInt();
+            if (width <= 0 || height <= 0 || width > MAX_SIDE || height > MAX_SIDE) throw new IOException("Недопустимый размер " + width + "x" + height);
+
+            try (NativeImage image = NativeImage.read(new ByteArrayInputStream(data))) {
+                if (image.getWidth() != width) throw new IOException("Повреждённое изображение");
+            }
+        }
+        else if (lower.endsWith(".mcmeta") || lower.endsWith(".json")) {
+            if (!JsonParser.parseString(new String(data, StandardCharsets.UTF_8)).isJsonObject()) throw new IOException("Повреждённый JSON");
+        }
+    }
+
+    private static void write(Path out, String path, byte[] data) throws IOException {
         // Старое расположение брони переносим в новое
         String legacy = TEXTURES + "models/armor/";
 
@@ -283,10 +390,51 @@ public final class PackMixer {
         }
 
         Path target = out.resolve(path).normalize();
-        if (!target.startsWith(out)) return; // защита от путей вида ../ в архиве
+        if (!target.startsWith(out)) throw new IOException("Опасный путь в архиве");
 
         Files.createDirectories(target.getParent());
-        Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
+        Files.write(target, data);
+    }
+
+    /** Паки для старых версий хранят солнце и луну не там, где их ищет 1.21.11. */
+    private static void convertOldSky(Path out) {
+        Path environment = out.resolve(TEXTURES + "environment");
+        Path celestial = environment.resolve("celestial");
+
+        try {
+            Path sun = environment.resolve("sun.png");
+
+            if (Files.exists(sun) && !Files.exists(celestial.resolve("sun.png"))) {
+                Files.createDirectories(celestial);
+                Files.copy(sun, celestial.resolve("sun.png"));
+            }
+
+            Path phases = environment.resolve("moon_phases.png");
+            if (!Files.exists(phases)) return;
+
+            String[] names = { "full_moon", "waning_gibbous", "third_quarter", "waning_crescent", "new_moon", "waxing_crescent", "first_quarter", "waxing_gibbous" };
+            Files.createDirectories(celestial.resolve("moon"));
+
+            try (InputStream in = Files.newInputStream(phases); NativeImage sheet = NativeImage.read(in)) {
+                int width = sheet.getWidth() / 4;
+                int height = sheet.getHeight() / 2;
+
+                for (int i = 0; i < names.length; i++) {
+                    Path target = celestial.resolve("moon/" + names[i] + ".png");
+                    if (Files.exists(target)) continue;
+
+                    try (NativeImage phase = new NativeImage(width, height, true)) {
+                        for (int y = 0; y < height; y++) {
+                            for (int x = 0; x < width; x++) phase.setColorArgb(x, y, sheet.getColorArgb(i % 4 * width + x, i / 4 * height + y));
+                        }
+
+                        phase.writeTo(target);
+                    }
+                }
+            }
+        } catch (Exception | OutOfMemoryError e) {
+            MeteorClient.LOG.error("Не удалось преобразовать старое небо", e);
+        }
     }
 
     private static boolean applyPreset(Preset preset, Category category, String item, Path out) throws IOException {
@@ -378,14 +526,6 @@ public final class PackMixer {
                     }
                 }
             }
-        }
-    }
-
-    private static void delete(Path path) throws IOException {
-        if (!Files.exists(path)) return;
-
-        try (var files = Files.walk(path)) {
-            for (Path file : files.sorted(Comparator.reverseOrder()).toList()) Files.delete(file);
         }
     }
 }

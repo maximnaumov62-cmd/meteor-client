@@ -26,6 +26,7 @@ import meteordevelopment.meteorclient.utils.PreInit;
 import meteordevelopment.meteorclient.utils.ReflectInit;
 import meteordevelopment.meteorclient.utils.RussianGuidePatch;
 import meteordevelopment.meteorclient.utils.Utils;
+import meteordevelopment.meteorclient.utils.textures.PackGuard;
 import meteordevelopment.meteorclient.utils.misc.Version;
 import meteordevelopment.meteorclient.utils.misc.input.KeyAction;
 import meteordevelopment.meteorclient.utils.misc.input.KeyBinds;
@@ -84,6 +85,7 @@ public class MeteorClient implements ClientModInitializer {
         // Метод вызывается дважды: сначала Fabric, затем миксин MinecraftClient
         if (INSTANCE == null) {
             INSTANCE = this;
+            PackGuard.onStartup(); // до загрузки ресурс-паков
             return;
         }
 
