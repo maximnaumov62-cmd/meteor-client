@@ -204,7 +204,7 @@ public final class PackMixer {
                     convertOldSky(temp);
 
                     if (!Files.exists(temp.resolve(TEXTURES + "environment")) && Files.exists(temp.resolve("assets/minecraft/optifine/sky"))) {
-                        problems.add("В паке только небо OptiFine: без мода на скайбоксы оно не видно.");
+                        problems.add("В паке только небо OptiFine: оно видно лишь с модом вроде Skyboxify.");
                     }
                 }
             }
@@ -280,8 +280,16 @@ public final class PackMixer {
         InputStream open() throws IOException;
     }
 
-    private static final int MAX_FILE = 32 * 1024 * 1024;
-    private static final int MAX_SIDE = 4096;
+    private static final int MAX_FILE = 48 * 1024 * 1024;
+    // Что больше этого, не распаковываем вовсе: не хватит памяти телефона
+    private static final long MAX_SOURCE_PIXELS = 8192L * 4096L;
+
+    private static final int MAX_SIDE = 1024;
+    // Солнце, луна и предметы собираются в общие атласы, поэтому лимит для них меньше
+    private static final int MAX_SPRITE_SIDE = 256;
+
+    private static final String SKY_DIR = "assets/minecraft/optifine/sky/";
+    private static final int MAX_SKY_FILES = 20;
 
     private static int copy(Path pack, Category category, Path out) throws IOException {
         Map<String, Source> files = new HashMap<>();
@@ -336,21 +344,160 @@ public final class PackMixer {
     private static int extract(Map<String, Source> files, Category category, Path out) {
         int count = 0;
 
-        for (Map.Entry<String, Source> file : files.entrySet()) {
-            String path = file.getKey();
-            if (!category.matches(path)) continue;
+        for (String path : files.keySet()) {
+            // Слои OptiFine обрабатываются отдельно, вместе с их ссылками
+            if (!category.matches(path) || path.startsWith(SKY_DIR)) continue;
+            if (copyFile(files, path, path, out)) count++;
+        }
 
-            try (InputStream in = file.getValue().open()) {
-                byte[] data = in.readNBytes(MAX_FILE + 1);
-                validate(path, data);
-                write(out, path, data);
-                count++;
-            } catch (Exception | OutOfMemoryError e) {
-                MeteorClient.LOG.error("Пропущен повреждённый файл {}", path, e);
-            }
+        if (category == Category.Sky) count += extractSkyLayers(files, out);
+        return count;
+    }
+
+    private static boolean copyFile(Map<String, Source> files, String from, String to, Path out) {
+        try (InputStream in = files.get(from).open()) {
+            byte[] data = in.readNBytes(MAX_FILE + 1);
+            validate(from, data);
+            write(out, to, data, files.containsKey(from + ".mcmeta"));
+            return true;
+        } catch (Exception | OutOfMemoryError e) {
+            MeteorClient.LOG.error("Пропущен повреждённый файл {}", from, e);
+            return false;
+        }
+    }
+
+    /**
+     * Копирует слои неба OptiFine только вместе с их картинками. У огромных паков берётся
+     * один базовый слой обычного мира.
+     */
+    private static int extractSkyLayers(Map<String, Source> files, Path out) {
+        List<String> layers = new ArrayList<>();
+        int total = 0;
+
+        for (String path : files.keySet()) {
+            if (!path.startsWith(SKY_DIR)) continue;
+            total++;
+            if (path.endsWith(".properties")) layers.add(path);
+        }
+
+        // sky2 раньше sky10; обычный мир раньше остальных
+        layers.sort(Comparator.<String, Boolean>comparing(p -> !p.startsWith(SKY_DIR + "world0/"))
+            .thenComparingInt(String::length)
+            .thenComparing(Comparator.naturalOrder()));
+
+        boolean baseOnly = total > MAX_SKY_FILES;
+        int count = 0;
+
+        for (String layer : layers) {
+            if (baseOnly && !layer.startsWith(SKY_DIR + "world0/")) break;
+            if (!copyLayer(files, layer, out)) continue;
+
+            count++;
+            if (baseOnly) break;
         }
 
         return count;
+    }
+
+    private static boolean copyLayer(Map<String, Source> files, String layer, Path out) {
+        try (InputStream in = files.get(layer).open()) {
+            byte[] data = in.readNBytes(64 * 1024);
+            Properties properties = new Properties();
+            properties.load(new ByteArrayInputStream(data));
+
+            String folder = layer.substring(0, layer.lastIndexOf('/') + 1);
+            String name = layer.substring(folder.length(), layer.length() - ".properties".length());
+            List<String> candidates = resolve(properties.getProperty("source", "./" + name + ".png"), folder);
+
+            for (String candidate : candidates) {
+                // Пишем туда, куда указывает ссылка (первый вариант), даже если файл нашёлся по другому пути
+                if (files.containsKey(candidate) && copyFile(files, candidate, candidates.getFirst(), out)) {
+                    Path target = out.resolve(layer).normalize();
+                    if (!target.startsWith(out)) return false;
+
+                    Files.createDirectories(target.getParent());
+                    Files.write(target, data);
+                    return true;
+                }
+            }
+
+            MeteorClient.LOG.warn("Слой неба {} пропущен: нет картинки {}", layer, candidates.getFirst());
+        } catch (Exception | OutOfMemoryError e) {
+            MeteorClient.LOG.error("Пропущен слой неба {}", layer, e);
+        }
+
+        return false;
+    }
+
+    /** Возможные расположения картинки по значению source из .properties. */
+    private static List<String> resolve(String source, String folder) {
+        String value = source.trim().replace('\\', '/');
+        if (!value.endsWith(".png")) value += ".png";
+
+        List<String> result = new ArrayList<>();
+        int colon = value.indexOf(':');
+
+        if (value.startsWith("./")) result.add(folder + value.substring(2));
+        else if (value.startsWith("~/")) result.add("assets/minecraft/optifine/" + value.substring(2));
+        else if (colon > 0) {
+            String namespace = value.substring(0, colon);
+            String path = value.substring(colon + 1);
+            result.add("assets/" + namespace + "/" + path);
+            result.add("assets/" + namespace + "/textures/" + path);
+        }
+        else if (value.startsWith("assets/")) result.add(value);
+        else if (!value.contains("/")) result.add(folder + value);
+        else {
+            result.add("assets/minecraft/" + value);
+            result.add(folder + value);
+        }
+
+        result.replaceAll(path -> path.replace("assets/minecraft/mcpatcher/", "assets/minecraft/optifine/"));
+        return result;
+    }
+
+    private static int limit(String path) {
+        boolean sprite = path.startsWith(TEXTURES + "item/")
+            || path.startsWith(TEXTURES + "environment/celestial/")
+            || path.equals(TEXTURES + "environment/sun.png")
+            || path.equals(TEXTURES + "environment/end_flash.png");
+
+        return sprite ? MAX_SPRITE_SIDE : MAX_SIDE;
+    }
+
+    /** Уменьшает картинку, усредняя пиксели с учётом прозрачности. */
+    private static NativeImage downscale(NativeImage source, int width, int height) {
+        NativeImage result = new NativeImage(width, height, true);
+        int sourceWidth = source.getWidth();
+        int sourceHeight = source.getHeight();
+
+        for (int y = 0; y < height; y++) {
+            int y1 = (int) ((long) y * sourceHeight / height);
+            int y2 = Math.max(y1 + 1, (int) ((long) (y + 1) * sourceHeight / height));
+
+            for (int x = 0; x < width; x++) {
+                int x1 = (int) ((long) x * sourceWidth / width);
+                int x2 = Math.max(x1 + 1, (int) ((long) (x + 1) * sourceWidth / width));
+                long a = 0, r = 0, g = 0, b = 0;
+
+                for (int sy = y1; sy < y2; sy++) {
+                    for (int sx = x1; sx < x2; sx++) {
+                        int color = source.getColorArgb(sx, sy);
+                        int alpha = color >>> 24;
+                        a += alpha;
+                        r += (long) ((color >> 16) & 255) * alpha;
+                        g += (long) ((color >> 8) & 255) * alpha;
+                        b += (long) (color & 255) * alpha;
+                    }
+                }
+
+                int pixels = (x2 - x1) * (y2 - y1);
+                int color = a == 0 ? 0 : (int) (a / pixels) << 24 | (int) (r / a) << 16 | (int) (g / a) << 8 | (int) (b / a);
+                result.setColorArgb(x, y, color);
+            }
+        }
+
+        return result;
     }
 
     private static void validate(String path, byte[] data) throws IOException {
@@ -365,7 +512,7 @@ public final class PackMixer {
             ByteBuffer header = ByteBuffer.wrap(data, 16, 8);
             int width = header.getInt();
             int height = header.getInt();
-            if (width <= 0 || height <= 0 || width > MAX_SIDE || height > MAX_SIDE) throw new IOException("Недопустимый размер " + width + "x" + height);
+            if (width <= 0 || height <= 0 || (long) width * height > MAX_SOURCE_PIXELS) throw new IOException("Недопустимый размер " + width + "x" + height);
 
             try (NativeImage image = NativeImage.read(new ByteArrayInputStream(data))) {
                 if (image.getWidth() != width) throw new IOException("Повреждённое изображение");
@@ -376,7 +523,7 @@ public final class PackMixer {
         }
     }
 
-    private static void write(Path out, String path, byte[] data) throws IOException {
+    private static void write(Path out, String path, byte[] data, boolean animated) throws IOException {
         // Старое расположение брони переносим в новое
         String legacy = TEXTURES + "models/armor/";
 
@@ -393,6 +540,26 @@ public final class PackMixer {
         if (!target.startsWith(out)) throw new IOException("Опасный путь в архиве");
 
         Files.createDirectories(target.getParent());
+
+        if (path.endsWith(".png")) {
+            ByteBuffer header = ByteBuffer.wrap(data, 16, 8);
+            int width = header.getInt();
+            int height = header.getInt();
+
+            // У анимаций (кадры друг под другом) ограничивается ширина кадра, а не высота полосы
+            int side = animated && height % width == 0 ? width : Math.max(width, height);
+            int max = limit(path);
+
+            if (side > max) {
+                try (NativeImage source = NativeImage.read(new ByteArrayInputStream(data));
+                     NativeImage small = downscale(source, Math.max(1, width * max / side), Math.max(1, height * max / side))) {
+                    small.writeTo(target);
+                }
+
+                return;
+            }
+        }
+
         Files.write(target, data);
     }
 

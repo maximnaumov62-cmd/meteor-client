@@ -25,7 +25,7 @@ import static meteordevelopment.meteorclient.MeteorClient.mc;
 public final class PackGuard {
     /** Версия формата сборки. Паки, собранные старым кодом, удаляются. */
     static final String VERSION_FILE = "ewz-version.txt";
-    static final String VERSION = "2";
+    static final String VERSION = "3";
 
     private static int ticks;
     private static boolean armed;
