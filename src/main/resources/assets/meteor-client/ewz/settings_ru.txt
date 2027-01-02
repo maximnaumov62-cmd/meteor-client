@@ -271,3 +271,42 @@ zoom|Кратность
 show-description|Показывать описание
 only-active|Только включённые
 show-macros|Показывать макросы
+accent-color|Акцентный цвет
+checkbox-color|Цвет галочки
+plus-color|Цвет кнопки «+»
+minus-color|Цвет кнопки «−»
+favorite-color|Цвет избранного
+text-secondary-text-color|Вторичный текст
+text-highlight-color|Выделение текста
+title-text-color|Текст заголовков
+logged-in-text-color|Текст аккаунта
+placeholder-color|Подсказка в поле
+module-background-color|Фон модуля
+separator-text-color|Текст разделителя
+separator-center-color|Центр разделителя
+separator-edges-color|Края разделителя
+slider-left-color|Ползунок: заполнено
+slider-right-color|Ползунок: пусто
+header-color|Фон заголовков
+hovered-background-color|Фон при наведении
+pressed-background-color|Фон при нажатии
+outline-color|Цвет обводки
+hovered-outline-color|Обводка при наведении
+pressed-outline-color|Обводка при нажатии
+scrollbar-color|Полоса прокрутки
+hovered-scrollbar-color|Прокрутка при наведении
+pressed-scrollbar-color|Прокрутка при нажатии
+slider-handle-color|Бегунок
+hovered-slider-handle-color|Бегунок при наведении
+pressed-slider-handle-color|Бегунок при нажатии
+particle-shape|Форма частиц
+particle-size|Размер частиц
+count|Количество
+spread|Разлёт
+gravity|Гравитация
+lifetime|Время жизни
+through-walls|Сквозь стены
+thickness|Толщина
+animation-speed|Скорость анимации
+bar-color|Цвет здоровья
+sky-preset|Готовое небо

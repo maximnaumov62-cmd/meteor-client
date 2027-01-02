@@ -43,6 +43,28 @@ public final class Lang {
         return row != null && row.length > 2 ? row[2] : fallback;
     }
 
+    /** Перевод значения выпадающего списка; само значение в конфиге не меняется. */
+    public static String value(Object value) {
+        String text = String.valueOf(value);
+
+        return switch (text) {
+            case "Left" -> "Слева";
+            case "Center" -> "По центру";
+            case "Right" -> "Справа";
+            case "Top" -> "Сверху";
+            case "Bottom" -> "Снизу";
+            case "Auto" -> "Авто";
+            case "Both" -> "Оба";
+            case "Lines" -> "Линии";
+            case "Sides" -> "Грани";
+            case "Normal" -> "Обычный";
+            case "Always" -> "Всегда";
+            case "Never" -> "Никогда";
+            case "None" -> "Нет";
+            default -> text;
+        };
+    }
+
     /** Читает таблицу вида «ключ|значение|...» из ресурсов мода. */
     public static Map<String, String[]> load(String file) {
         Map<String, String[]> map = new HashMap<>();

@@ -9,6 +9,7 @@ import meteordevelopment.meteorclient.settings.BoolSetting;
 import meteordevelopment.meteorclient.settings.ColorSetting;
 import meteordevelopment.meteorclient.settings.Setting;
 import meteordevelopment.meteorclient.settings.SettingGroup;
+import meteordevelopment.meteorclient.settings.EnumSetting;
 import meteordevelopment.meteorclient.systems.modules.Categories;
 import meteordevelopment.meteorclient.systems.modules.Module;
 import meteordevelopment.meteorclient.utils.player.PlayerUtils;
@@ -22,6 +23,33 @@ public class Ambience extends Module {
     private final SettingGroup sgWorld = settings.createGroup("World");
 
     // Sky
+
+    public enum SkyPreset {
+        Custom("Своё", 0, 0), Teal("Бирюзовое", 0x0F5C55, 0x17806F), Violet("Фиолетовое", 0x2B1560, 0x4A2A8C),
+        Night("Глубокая ночь", 0x05070F, 0x0B1024), Sunset("Закат", 0x7A2E4F, 0xC0603C);
+
+        private final String title;
+        private final int sky, fog;
+
+        SkyPreset(String title, int sky, int fog) {
+            this.title = title;
+            this.sky = sky;
+            this.fog = fog;
+        }
+
+        @Override
+        public String toString() {
+            return title;
+        }
+    }
+
+    public final Setting<SkyPreset> skyPreset = sgSky.add(new EnumSetting.Builder<SkyPreset>()
+        .name("sky-preset")
+        .description("Готовые цвета неба и тумана.")
+        .defaultValue(SkyPreset.Custom)
+        .onChanged(this::applyPreset)
+        .build()
+    );
 
     public final Setting<Boolean> endSky = sgSky.add(new BoolSetting.Builder()
         .name("end-sky")
@@ -176,7 +204,7 @@ public class Ambience extends Module {
     );
 
     public Ambience() {
-        super(Categories.World, "ambience", "Change the color of various pieces of the environment.");
+        super(Categories.Render, "ambience", "Change the color of various pieces of the environment.");
     }
 
     @Override
@@ -191,6 +219,20 @@ public class Ambience extends Module {
 
     private void reload() {
         if (mc.worldRenderer != null && isActive()) mc.worldRenderer.reload();
+    }
+
+    private void applyPreset(SkyPreset preset) {
+        if (preset == SkyPreset.Custom) return;
+
+        SettingColor sky = new SettingColor((preset.sky >> 16) & 255, (preset.sky >> 8) & 255, preset.sky & 255);
+        SettingColor fog = new SettingColor((preset.fog >> 16) & 255, (preset.fog >> 8) & 255, preset.fog & 255);
+
+        customSkyColor.set(true);
+        overworldSkyColor.set(sky);
+        netherSkyColor.set(sky);
+        endSkyColor.set(sky);
+        customFogColor.set(true);
+        fogColor.set(fog);
     }
 
     public SettingColor skyColor() {

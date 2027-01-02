@@ -5,6 +5,7 @@
 
 package meteordevelopment.meteorclient.gui.themes.meteor.widgets.input;
 
+import meteordevelopment.meteorclient.utils.Lang;
 import meteordevelopment.meteorclient.gui.renderer.GuiRenderer;
 import meteordevelopment.meteorclient.gui.themes.meteor.MeteorGuiTheme;
 import meteordevelopment.meteorclient.gui.themes.meteor.MeteorWidget;
@@ -34,7 +35,7 @@ public class WMeteorDropdown<T> extends WDropdown<T> implements MeteorWidget {
 
         renderBackground(renderer, this, pressed, mouseOver);
 
-        String text = get().toString();
+        String text = Lang.value(get());
         double w = theme.textWidth(text);
         renderer.text(text, x + pad + maxValueWidth / 2 - w / 2, y + pad, theme.textColor.get(), false);
 
@@ -59,7 +60,7 @@ public class WMeteorDropdown<T> extends WDropdown<T> implements MeteorWidget {
         protected void onCalculateSize() {
             double pad = pad();
 
-            width = pad + theme.textWidth(value.toString()) + pad;
+            width = pad + theme.textWidth(Lang.value(value)) + pad;
             height = pad + theme.textHeight() + pad;
         }
 
@@ -76,7 +77,7 @@ public class WMeteorDropdown<T> extends WDropdown<T> implements MeteorWidget {
 
             color.a = preA;
 
-            String text = value.toString();
+            String text = Lang.value(value);
             renderer.text(text, x + width / 2 - theme.textWidth(text) / 2, y + pad(), theme.textColor.get(), false);
         }
     }

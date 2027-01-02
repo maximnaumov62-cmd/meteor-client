@@ -494,6 +494,9 @@ public class Modules extends System<Modules> {
 
     private void initRender() {
         add(new BetterTab());
+        add(new HitParticles());
+        add(new JumpCircles());
+        add(new TargetRing());
         add(new BetterTooltips());
         add(new BlockESP());
         add(new BlockSelection());

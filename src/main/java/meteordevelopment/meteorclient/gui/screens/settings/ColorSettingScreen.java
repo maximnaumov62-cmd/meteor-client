@@ -5,6 +5,10 @@
 
 package meteordevelopment.meteorclient.gui.screens.settings;
 
+import java.util.List;
+import java.util.ArrayList;
+import meteordevelopment.meteorclient.gui.widgets.pressable.WPressable;
+import meteordevelopment.meteorclient.gui.widgets.input.WTextBox;
 import meteordevelopment.meteorclient.gui.GuiTheme;
 import meteordevelopment.meteorclient.gui.WidgetScreen;
 import meteordevelopment.meteorclient.gui.WindowScreen;
@@ -41,9 +45,13 @@ public class ColorSettingScreen extends WindowScreen {
 
     private WIntEdit rItb, gItb, bItb, aItb;
     private WCheckbox rainbow;
+    private WTextBox hex;
+
+    // Последние выбранные цвета (до 8), общие для всех настроек
+    private static final List<Color> RECENT = new ArrayList<>();
 
     public ColorSettingScreen(GuiTheme theme, Setting<SettingColor> setting) {
-        super(theme, "Select Color");
+        super(theme, "Выбор цвета");
 
         this.setting = setting;
     }
@@ -79,9 +87,31 @@ public class ColorSettingScreen extends WindowScreen {
         aItb = rgbaTable.add(theme.intEdit(setting.get().a, 0, 255, 0, 255, false)).expandX().widget();
         aItb.action = this::rgbaChanged;
 
+        // HEX: RRGGBB или RRGGBBAA
+        WHorizontalList hexList = add(theme.horizontalList()).expandX().widget();
+        hexList.add(theme.label("HEX: #"));
+        hex = hexList.add(theme.textBox(toHex(setting.get()))).expandX().widget();
+        hex.action = this::hexChanged;
+
+        if (!RECENT.isEmpty()) {
+            add(theme.horizontalSeparator("Недавние цвета")).expandX();
+            WHorizontalList recentList = add(theme.horizontalList()).expandX().widget();
+
+            for (Color recent : RECENT) {
+                WSwatch swatch = recentList.add(new WSwatch(recent)).widget();
+                swatch.action = () -> {
+                    setting.get().rainbow = false;
+                    setting.get().set(recent);
+                    setFromSetting();
+                    setting.onChanged();
+                    callAction();
+                };
+            }
+        }
+
         // Rainbow
         WHorizontalList rainbowList = add(theme.horizontalList()).expandX().widget();
-        rainbowList.add(theme.label("Rainbow: "));
+        rainbowList.add(theme.label("Радуга: "));
         rainbow = theme.checkbox(setting.get().rainbow);
         rainbow.action = () -> {
             setting.get().rainbow = rainbow.checked;
@@ -92,16 +122,16 @@ public class ColorSettingScreen extends WindowScreen {
         // Bottom
         WHorizontalList bottomList = add(theme.horizontalList()).expandX().widget();
 
-        WButton backButton = bottomList.add(theme.button("Back")).expandX().widget();
+        WButton backButton = bottomList.add(theme.button("Назад")).expandX().widget();
         backButton.action = this::close;
 
         WButton copyButton = bottomList.add(theme.button(GuiRenderer.COPY)).widget();
         copyButton.action = this::toClipboard;
-        copyButton.tooltip = "Copy config";
+        copyButton.tooltip = "Копировать";
 
         WButton pasteButton = bottomList.add(theme.button(GuiRenderer.PASTE)).widget();
         pasteButton.action = this::fromClipboard;
-        pasteButton.tooltip = "Paste config";
+        pasteButton.tooltip = "Вставить";
 
         WButton resetButton = bottomList.add(theme.button(GuiRenderer.RESET)).widget();
         resetButton.action = () -> {
@@ -109,14 +139,63 @@ public class ColorSettingScreen extends WindowScreen {
             setFromSetting();
             callAction();
         };
-        resetButton.tooltip = "Reset";
+        resetButton.tooltip = "Сбросить";
 
         hueQuad.calculateFromSetting(false);
         brightnessQuad.calculateFromColor(setting.get(), false);
     }
 
+    private static String toHex(Color c) {
+        return String.format("%02X%02X%02X%02X", c.r, c.g, c.b, c.a);
+    }
+
+    private void hexChanged() {
+        String text = hex.get().replace("#", "").trim();
+        if (!text.matches("[0-9a-fA-F]{6}([0-9a-fA-F]{2})?")) return;
+
+        Color c = setting.get();
+        c.r = Integer.parseInt(text.substring(0, 2), 16);
+        c.g = Integer.parseInt(text.substring(2, 4), 16);
+        c.b = Integer.parseInt(text.substring(4, 6), 16);
+        if (text.length() == 8) c.a = Integer.parseInt(text.substring(6, 8), 16);
+
+        rItb.set(c.r);
+        gItb.set(c.g);
+        bItb.set(c.b);
+        aItb.set(c.a);
+        rgbaChanged();
+    }
+
+    @Override
+    protected void onClosed() {
+        Color current = new Color().set(setting.get());
+        RECENT.removeIf(c -> c.r == current.r && c.g == current.g && c.b == current.b && c.a == current.a);
+        RECENT.addFirst(current);
+        if (RECENT.size() > 8) RECENT.removeLast();
+    }
+
+    private static class WSwatch extends WPressable {
+        private final Color color;
+
+        WSwatch(Color color) {
+            this.color = color;
+        }
+
+        @Override
+        protected void onCalculateSize() {
+            width = height = theme.scale(22);
+        }
+
+        @Override
+        protected void onRender(GuiRenderer renderer, double mouseX, double mouseY, double delta) {
+            renderer.roundedQuad(x, y, width, height, theme.scale(6), color);
+            if (mouseOver) renderer.roundedOutline(x, y, width, height, theme.scale(6), theme.scale(2), theme.textColor());
+        }
+    }
+
     private void setFromSetting() {
         SettingColor c = setting.get();
+        if (hex != null && !hex.isFocused()) hex.set(toHex(c));
 
         if (c.r != rItb.get()) rItb.set(c.r);
         if (c.g != gItb.get()) gItb.set(c.g);
@@ -155,6 +234,7 @@ public class ColorSettingScreen extends WindowScreen {
         if (c.a != aItb.get()) aItb.set(c.a);
 
         displayQuad.color.set(c);
+        if (hex != null && !hex.isFocused()) hex.set(toHex(setting.get()));
         hueQuad.calculateFromSetting(true);
         brightnessQuad.calculateFromColor(setting.get(), true);
 
@@ -234,6 +314,7 @@ public class ColorSettingScreen extends WindowScreen {
         bItb.set(c.b);
 
         displayQuad.color.set(c);
+        if (hex != null && !hex.isFocused()) hex.set(toHex(setting.get()));
         setting.onChanged();
         callAction();
     }

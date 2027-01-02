@@ -5,6 +5,7 @@
 
 package meteordevelopment.meteorclient.gui.widgets.input;
 
+import meteordevelopment.meteorclient.utils.Lang;
 import meteordevelopment.meteorclient.gui.renderer.GuiRenderer;
 import meteordevelopment.meteorclient.gui.utils.Cell;
 import meteordevelopment.meteorclient.gui.widgets.WRoot;
@@ -60,7 +61,7 @@ public abstract class WDropdown<T> extends WPressable {
 
         maxValueWidth = 0;
         for (T value : values) {
-            double valueWidth = theme.textWidth(value.toString());
+            double valueWidth = theme.textWidth(Lang.value(value));
             maxValueWidth = Math.max(maxValueWidth, valueWidth);
         }
 
